@@ -154,6 +154,9 @@
   let currentWorksheet = null;
   let audioCtx = null;
   const loadedGradeScripts = { 3: true };
+  // Session memory to prevent repeating the same words & sentences across rounds
+  const seenPrompts = new Set();
+  const recentWordsByKey = {};
 
   function loadState() {
     try {
@@ -675,25 +678,117 @@
     return shuffle([targetWord.word, ...chosen]);
   }
 
+  // -------------------- Sentence Variation Helpers --------------------
+  function makeExactBlankFromRight(wordObj) {
+    if (!wordObj.right || !wordObj.word) return null;
+    const escaped = wordObj.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // Match exact base word (case-sensitive for lowercase words so we don't break sentence-start capitalization)
+    const rx = new RegExp(`\\b${escaped}\\b`);
+    if (!rx.test(wordObj.right)) return null;
+    // Avoid if it's the very first word of the sentence and lowercase
+    if (wordObj.right.indexOf(wordObj.word) === 0 && wordObj.word[0] === wordObj.word[0].toLowerCase()) {
+      return null;
+    }
+    return wordObj.right.replace(rx, "___");
+  }
+
+  function getStoryVariants(wordObj) {
+    const variants = [];
+    if (wordObj.blank) {
+      variants.push({ sentence: wordObj.blank, activeDef: wordObj.def, kind: "blank" });
+    }
+    if (wordObj.blank2) {
+      variants.push({ sentence: wordObj.blank2, activeDef: wordObj.def2 || wordObj.def, kind: "blank2" });
+    }
+    const fromRight = makeExactBlankFromRight(wordObj);
+    if (fromRight && fromRight !== wordObj.blank && fromRight !== wordObj.blank2) {
+      variants.push({ sentence: fromRight, activeDef: wordObj.def, kind: "rightBlank" });
+    }
+    return variants;
+  }
+
+  function getRightSentenceVariants(wordObj) {
+    const variants = [];
+    if (wordObj.right) variants.push(wordObj.right);
+    if (wordObj.blank) {
+      const filled1 = wordObj.blank.replace(/___+/g, wordObj.word);
+      if (filled1 !== wordObj.right) variants.push(filled1);
+    }
+    if (wordObj.blank2) {
+      const filled2 = wordObj.blank2.replace(/___+/g, wordObj.word);
+      if (filled2 !== wordObj.right && !variants.includes(filled2)) variants.push(filled2);
+    }
+    return variants;
+  }
+
+  function pickFreshVariant(wordObj, modeKey, variants, getKey) {
+    const unseen = variants.filter((v) => !seenPrompts.has(`${modeKey}:${wordObj.word}:${getKey(v)}`));
+    const list = unseen.length > 0 ? unseen : variants;
+    const chosen = list[Math.floor(Math.random() * list.length)];
+    if (unseen.length === 0) {
+      // Reset this word's prompt history for this mode once all variants have been seen
+      variants.forEach((v) => seenPrompts.delete(`${modeKey}:${wordObj.word}:${getKey(v)}`));
+    }
+    seenPrompts.add(`${modeKey}:${wordObj.word}:${getKey(chosen)}`);
+    return chosen;
+  }
+
+  function orderPoolPrioritizingUnseen(pool, scopeKey) {
+    const recent = recentWordsByKey[scopeKey] || new Set();
+    const unseen = shuffle(pool.filter((w) => !recent.has(w.word)));
+    const seen = shuffle(pool.filter((w) => recent.has(w.word)));
+    if (unseen.length === 0) {
+      recentWordsByKey[scopeKey] = new Set();
+      return shuffle(pool);
+    }
+    return unseen.concat(seen);
+  }
+
+  function markWordsUsed(words, scopeKey) {
+    if (!recentWordsByKey[scopeKey]) recentWordsByKey[scopeKey] = new Set();
+    words.forEach((w) => recentWordsByKey[scopeKey].add(w.word));
+  }
+
   function buildStoryQuestion(wordObj, pool, allWords) {
-    const useSecond = wordObj.blank2 && Math.random() < 0.4;
-    const sentence = useSecond ? wordObj.blank2 : wordObj.blank;
-    const activeDef = useSecond && wordObj.def2 ? wordObj.def2 : wordObj.def;
+    const variants = getStoryVariants(wordObj);
+    const chosen = pickFreshVariant(wordObj, "story", variants, (v) => v.kind);
     return {
       type: "story",
       wordObj,
-      sentence,
-      activeDef,
+      sentence: chosen.sentence,
+      activeDef: chosen.activeDef,
       choices: pickDistractors(wordObj, pool, allWords, 3),
       answer: wordObj.word,
-      speakText: sentence
+      speakText: chosen.sentence
     };
   }
 
   function buildSillyQuestion(wordObj) {
     const hasSilly = Boolean(wordObj.silly && wordObj.silly.trim());
-    const isRight = !hasSilly ? true : Math.random() < 0.5;
-    const sentence = isRight ? wordObj.right : wordObj.silly;
+    const rightVariants = getRightSentenceVariants(wordObj);
+    const sillyKey = `silly:${wordObj.word}:silly`;
+    const unseenRight = rightVariants.filter((s) => !seenPrompts.has(`silly:${wordObj.word}:${s}`));
+    const sillyUnseen = hasSilly && !seenPrompts.has(sillyKey);
+
+    let isRight;
+    if (!hasSilly) {
+      isRight = true;
+    } else if (sillyUnseen && unseenRight.length === 0) {
+      isRight = false;
+    } else if (!sillyUnseen && unseenRight.length > 0) {
+      isRight = true;
+    } else {
+      isRight = Math.random() < 0.5;
+    }
+
+    let sentence;
+    if (isRight) {
+      sentence = pickFreshVariant(wordObj, "silly", rightVariants, (s) => s);
+    } else {
+      sentence = wordObj.silly;
+      seenPrompts.add(sillyKey);
+    }
+
     return {
       type: "silly",
       wordObj,
@@ -705,14 +800,17 @@
   }
 
   function buildDoubleQuestion(wordObj, pool, allWords) {
+    const swapOrder = Math.random() < 0.5;
+    const s1 = swapOrder ? wordObj.blank2 : wordObj.blank;
+    const s2 = swapOrder ? wordObj.blank : wordObj.blank2;
     return {
       type: "double",
       wordObj,
-      sentence1: wordObj.blank,
-      sentence2: wordObj.blank2,
+      sentence1: s1,
+      sentence2: s2,
       choices: pickDistractors(wordObj, pool, allWords, 3),
       answer: wordObj.word,
-      speakText: `Sentence one: ${wordObj.blank}. Sentence two: ${wordObj.blank2}`
+      speakText: `Sentence one: ${s1}. Sentence two: ${s2}`
     };
   }
 
@@ -726,38 +824,47 @@
     const roundLength = parseInt(document.getElementById("round-length").value, 10) || 8;
     const allWords = getAllBookWords();
     const doublePoolSelected = pool.filter((w) => w.def2 && w.blank2);
+    const scopeKey = `g${state.grade}_${state.selectedLessons.slice().sort().join(",")}_${mode}`;
 
     const questions = [];
-    const shuffledPool = shuffle(pool);
+    const orderedPool = orderPoolPrioritizingUnseen(pool, scopeKey);
 
     if (mode === "double") {
       // Strictly use ONLY double-meaning words from the selected lesson(s)
-      const source = shuffle(doublePoolSelected);
+      const source = orderPoolPrioritizingUnseen(doublePoolSelected, scopeKey);
       if (source.length === 0) {
         showToast("No double-meaning words in this lesson yet—try Story Fill-In or Right or Silly?!");
         return;
       }
       const count = Math.min(roundLength, source.length);
-      for (let i = 0; i < count; i++) {
-        questions.push(buildDoubleQuestion(source[i], pool, allWords));
-      }
+      const chosenWords = source.slice(0, count);
+      markWordsUsed(chosenWords, scopeKey);
+      chosenWords.forEach((w) => {
+        questions.push(buildDoubleQuestion(w, pool, allWords));
+      });
     } else if (mode === "story") {
-      const count = Math.min(roundLength, shuffledPool.length);
-      for (let i = 0; i < count; i++) {
-        questions.push(buildStoryQuestion(shuffledPool[i], pool, allWords));
-      }
+      const count = Math.min(roundLength, orderedPool.length);
+      const chosenWords = orderedPool.slice(0, count);
+      markWordsUsed(chosenWords, scopeKey);
+      chosenWords.forEach((w) => {
+        questions.push(buildStoryQuestion(w, pool, allWords));
+      });
     } else if (mode === "silly") {
-      const count = Math.min(roundLength, shuffledPool.length);
-      for (let i = 0; i < count; i++) {
-        questions.push(buildSillyQuestion(shuffledPool[i]));
-      }
+      const count = Math.min(roundLength, orderedPool.length);
+      const chosenWords = orderedPool.slice(0, count);
+      markWordsUsed(chosenWords, scopeKey);
+      chosenWords.forEach((w) => {
+        questions.push(buildSillyQuestion(w));
+      });
     } else {
       // Mix It Up! — strictly from the selected lesson(s)
       let doubleIdx = 0;
       const doubleSource = shuffle(doublePoolSelected);
-      const count = Math.min(roundLength, shuffledPool.length);
+      const count = Math.min(roundLength, orderedPool.length);
+      const chosenWords = orderedPool.slice(0, count);
+      markWordsUsed(chosenWords, scopeKey);
       for (let i = 0; i < count; i++) {
-        const w = shuffledPool[i];
+        const w = chosenWords[i];
         if (i % 3 === 2 && doubleIdx < doubleSource.length) {
           questions.push(buildDoubleQuestion(doubleSource[doubleIdx], pool, allWords));
           doubleIdx++;
@@ -1426,24 +1533,27 @@
     const count = parseInt(document.getElementById("print-count").value, 10) || 5;
     const allWords = getAllBookWords();
 
-    // Story Fill-In items
+    // Story Fill-In items (vary across blank, blank2, and blanked-out right sentence!)
     const storyItems = shuffle(pool).slice(0, Math.min(count, pool.length)).map((w) => {
-      const useSecond = Boolean(w.blank2 && Math.random() < 0.35);
+      const variants = getStoryVariants(w);
+      const picked = variants[Math.floor(Math.random() * variants.length)];
       return {
         word: w.word,
-        sentence: useSecond ? w.blank2 : w.blank
+        sentence: picked.sentence
       };
     });
 
-    // Right or Silly items (balanced mix of right & silly)
+    // Right or Silly items (balanced mix of right & silly, with varied right sentences!)
     const sillyCandidates = shuffle(pool).slice(0, Math.min(count, pool.length));
     const sillyItems = sillyCandidates.map((w, idx) => {
       const hasSilly = Boolean(w.silly && w.silly.trim());
       const isRight = !hasSilly ? true : idx % 2 === 0;
+      const rightVars = getRightSentenceVariants(w);
+      const rightSentence = rightVars[Math.floor(Math.random() * rightVars.length)];
       return {
         word: w.word,
         isRight,
-        sentence: isRight ? w.right : w.silly,
+        sentence: isRight ? rightSentence : w.silly,
         why: isRight ? w.def : (w.sillyWhy || w.def)
       };
     });
