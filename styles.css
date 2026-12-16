@@ -1,9 +1,10 @@
 /* Wordly Explorer — Grade 3 Vocabulary Game Styles */
 :root {
-  --bg: #fefbf3;
-  --bg-accent: #f3f9ee;
+  --bg: #d9f99d;
+  --bg-accent: #bae6fd;
+  --bg-grad: linear-gradient(145deg, #d8f8e1 0%, #fef3b5 50%, #d4eeff 100%);
   --surface: #ffffff;
-  --surface-soft: #f7f4eb;
+  --surface-soft: #f5f9f2;
   --text: #1f2937;
   --muted: #5b6472;
   --border: #e5e0d2;
@@ -27,11 +28,12 @@
 
 /* Unlockable Themes */
 body[data-theme="ocean"] {
-  --bg: #f0f9ff;
-  --bg-accent: #e0f2fe;
+  --bg: #bae6fd;
+  --bg-accent: #a5f3fc;
+  --bg-grad: linear-gradient(145deg, #bae6fd 0%, #cffafe 50%, #e0e7ff 100%);
   --surface: #ffffff;
   --surface-soft: #eaf6fd;
-  --border: #bae6fd;
+  --border: #7dd3fc;
   --primary: #0284c7;
   --primary-dark: #0369a1;
   --primary-soft: #e0f2fe;
@@ -42,6 +44,7 @@ body[data-theme="ocean"] {
 body[data-theme="space"] {
   --bg: #131629;
   --bg-accent: #1d2140;
+  --bg-grad: linear-gradient(145deg, #131629 0%, #231942 55%, #162447 100%);
   --surface: #1d223d;
   --surface-soft: #262c4f;
   --text: #f8fafc;
@@ -60,11 +63,12 @@ body[data-theme="space"] {
 }
 
 body[data-theme="library"] {
-  --bg: #faf5ec;
-  --bg-accent: #f2e8d5;
+  --bg: #f6e3c5;
+  --bg-accent: #fde68a;
+  --bg-grad: linear-gradient(145deg, #fde68a 0%, #f7d9b9 55%, #d1fae5 100%);
   --surface: #fffdf9;
   --surface-soft: #f4ecde;
-  --border: #dfd1b8;
+  --border: #d9c39e;
   --primary: #b45309;
   --primary-dark: #92400e;
   --primary-soft: #fef3c7;
@@ -73,11 +77,12 @@ body[data-theme="library"] {
 }
 
 body[data-theme="studio"] {
-  --bg: #fff5f9;
-  --bg-accent: #fce7f3;
+  --bg: #fbcfe8;
+  --bg-accent: #ddd6fe;
+  --bg-grad: linear-gradient(145deg, #fbcfe8 0%, #fef08a 50%, #c4b5fd 100%);
   --surface: #ffffff;
   --surface-soft: #fdf2f8;
-  --border: #fbcfe8;
+  --border: #f9a8d4;
   --primary: #db2777;
   --primary-dark: #be185d;
   --primary-soft: #fce7f3;
@@ -86,11 +91,12 @@ body[data-theme="studio"] {
 }
 
 body[data-theme="jungle"] {
-  --bg: #f4f9f1;
-  --bg-accent: #e1f2d8;
+  --bg: #bbf7d0;
+  --bg-accent: #fed7aa;
+  --bg-grad: linear-gradient(145deg, #bbf7d0 0%, #d9f99d 50%, #fed7aa 100%);
   --surface: #ffffff;
   --surface-soft: #eef7e8;
-  --border: #b7dfa8;
+  --border: #86efac;
   --primary: #15803d;
   --primary-dark: #166534;
   --primary-soft: #dcfce7;
@@ -99,8 +105,9 @@ body[data-theme="jungle"] {
 }
 
 body[data-theme="candy"] {
-  --bg: #fdf6ff;
-  --bg-accent: #e8f8ff;
+  --bg: #f5d0fe;
+  --bg-accent: #bae6fd;
+  --bg-grad: linear-gradient(145deg, #f5d0fe 0%, #fce7f3 50%, #bae6fd 100%);
   --surface: #ffffff;
   --surface-soft: #f9f0ff;
   --border: #e9d5ff;
@@ -112,11 +119,12 @@ body[data-theme="candy"] {
 }
 
 body[data-theme="arctic"] {
-  --bg: #f1f7fc;
-  --bg-accent: #dbeafe;
+  --bg: #bae6fd;
+  --bg-accent: #99f6e4;
+  --bg-grad: linear-gradient(145deg, #bae6fd 0%, #e0f2fe 50%, #99f6e4 100%);
   --surface: #ffffff;
   --surface-soft: #eaf3fb;
-  --border: #bfdbfe;
+  --border: #93c5fd;
   --primary: #0ea5e9;
   --primary-dark: #0284c7;
   --primary-soft: #e0f2fe;
@@ -133,10 +141,10 @@ body {
   font-family: var(--font);
   background-color: var(--bg);
   background-image:
-    radial-gradient(circle at 12% 10%, var(--bg-accent) 0%, transparent 42%),
-    radial-gradient(circle at 88% 15%, var(--secondary-soft) 0%, transparent 38%),
-    radial-gradient(var(--border) 1.2px, transparent 1.2px);
-  background-size: 100% 100%, 100% 100%, 26px 26px;
+    radial-gradient(rgba(255, 255, 255, 0.55) 1.5px, transparent 1.5px),
+    var(--bg-grad);
+  background-size: 24px 24px, 100% 100%;
+  background-attachment: fixed;
   color: var(--text);
   min-height: 100vh;
   line-height: 1.5;
