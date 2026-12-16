@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Warm leafy green rounded badge -->
+  <rect width="64" height="64" rx="16" fill="#2e8b57"/>
+  <!-- Ear tufts -->
+  <polygon points="15,24 19,10 28,20" fill="#8d5524"/>
+  <polygon points="49,24 45,10 36,20" fill="#8d5524"/>
+  <!-- Owl body -->
+  <ellipse cx="32" cy="38" rx="20" ry="19" fill="#a66a38"/>
+  <!-- Belly patch -->
+  <ellipse cx="32" cy="46" rx="11" ry="9" fill="#f3dfc1"/>
+  <!-- Feather marks on belly -->
+  <path d="M27 44 q2 2 4 0 M33 44 q2 2 4 0 M30 49 q2 2 4 0" stroke="#c59461" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <!-- Eye circles -->
+  <circle cx="24" cy="30" r="8.5" fill="#fffdf7"/>
+  <circle cx="40" cy="30" r="8.5" fill="#fffdf7"/>
+  <!-- Pupils -->
+  <circle cx="25" cy="30" r="4.2" fill="#1f2937"/>
+  <circle cx="39" cy="30" r="4.2" fill="#1f2937"/>
+  <!-- Eye sparkles -->
+  <circle cx="26.5" cy="28.3" r="1.5" fill="#ffffff"/>
+  <circle cx="40.5" cy="28.3" r="1.5" fill="#ffffff"/>
+  <!-- Cute golden beak -->
+  <polygon points="28.5,35 35.5,35 32,41" fill="#f59e0b"/>
+</svg>
