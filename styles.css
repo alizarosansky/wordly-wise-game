@@ -162,21 +162,147 @@ body {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
+.brand-menu-wrap {
+  position: relative;
+}
+
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: none;
+  border: 2px solid transparent;
   background: transparent;
   color: var(--text);
   cursor: pointer;
   text-align: left;
-  padding: 4px;
-  border-radius: 12px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 14px;
   font-family: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.brand:hover {
+.brand:hover,
+.brand[aria-expanded="true"] {
+  background: var(--surface-soft);
+  border-color: var(--border);
+}
+
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.grade-caret {
+  font-size: 0.9rem;
+  color: var(--primary);
+  transition: transform 0.18s ease;
+}
+
+.brand[aria-expanded="true"] .grade-caret {
+  transform: rotate(180deg);
+}
+
+.grade-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 280px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+  padding: 10px;
+  z-index: 120;
+  animation: fadeIn 0.16s ease;
+}
+
+.grade-dropdown-head {
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  padding: 4px 10px 8px;
+}
+
+.grade-dropdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.grade-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.grade-option:hover {
+  background: var(--surface-soft);
+}
+
+.grade-option.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.grade-opt-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.grade-opt-icon {
+  font-size: 1.2rem;
+}
+
+.grade-opt-title {
+  display: block;
+  font-weight: 800;
+  font-size: 0.94rem;
+}
+
+.grade-opt-sub {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.grade-opt-check {
+  font-weight: 900;
+  color: var(--primary);
+}
+
+.grade-dropdown-home {
+  margin-top: 8px;
+  padding: 8px 12px;
+  width: 100%;
+  border: none;
+  border-top: 2px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0 0 10px 10px;
+}
+
+.grade-dropdown-home:hover {
+  color: var(--text);
   background: var(--surface-soft);
 }
 

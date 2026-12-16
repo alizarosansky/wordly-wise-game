@@ -1,9 +1,9 @@
-# Wordly Explorer — Grade 3 Vocabulary Game
+# Wordly Explorer — Grades 2–8 Vocabulary Game
 
-An interactive, kid-friendly web game and printable worksheet generator for practicing **Wordly Wise 3000 (Book 3 / Grade 3)** vocabulary in real-life contexts at home.
+An interactive, kid-friendly web game and printable worksheet generator for practicing **Wordly Wise 3000 (Books 2–8 / Grades 2–8)** vocabulary in real-life contexts at home.
 
 ## Features
-- **All 15 Wordly Wise 3000 Book 3 Lessons (150 words)** selectable individually or in any combination.
+- **Grades 2–8 Dropdown (130 Lessons • 1,800 Words)** — Click **Wordly Explorer** in the top-left bar to switch between Book 2 through Book 8 (lazy-loaded per grade for fast startup).
 - **4 Context-Focused Game Modes**:
   - **Story Fill-In** — Choose the vocabulary word that fits a 3rd-grade context sentence (with hints and read-aloud audio).
   - **Right or Silly?** — Judge whether a highlighted word is used correctly or in a silly/wrong context, with explanations.

@@ -4,6 +4,16 @@
 
   const STORAGE_KEY = "wordly_explorer_g3_v1";
 
+  const GRADE_CATALOG = [
+    { grade: 2, label: "Grade 2", sub: "Book 2 • 15 Lessons", icon: "🐣" },
+    { grade: 3, label: "Grade 3", sub: "Book 3 • 15 Lessons", icon: "🦉" },
+    { grade: 4, label: "Grade 4", sub: "Book 4 • 20 Lessons", icon: "🦊" },
+    { grade: 5, label: "Grade 5", sub: "Book 5 • 20 Lessons", icon: "🧭" },
+    { grade: 6, label: "Grade 6", sub: "Book 6 • 20 Lessons", icon: "🔭" },
+    { grade: 7, label: "Grade 7", sub: "Book 7 • 20 Lessons", icon: "⚡" },
+    { grade: 8, label: "Grade 8", sub: "Book 8 • 20 Lessons", icon: "🎓" }
+  ];
+
   const COMPANIONS = [
     { id: "owl", emoji: "🦉", name: "Ollie Owl", cost: 0 },
     { id: "fox", emoji: "🦊", name: "Fina Fox", cost: 10 },
@@ -116,10 +126,12 @@
 
   // -------------------- State --------------------
   const defaultState = {
+    grade: 3,
     stars: 0,
     bestStreak: 0,
     roundsPlayed: 0,
     selectedLessons: [1],
+    selectedLessonsByGrade: { 2: [1], 3: [1], 4: [1], 5: [1], 6: [1], 7: [1], 8: [1] },
     soundOn: true,
     theme: "meadow",
     unlockedThemes: ["meadow"],
@@ -139,21 +151,84 @@
   let currentRound = null;
   let currentWorksheet = null;
   let audioCtx = null;
+  const loadedGradeScripts = { 3: true };
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(defaultState);
       const parsed = JSON.parse(raw);
-      return {
+      const merged = {
         ...structuredClone(defaultState),
-        ...parsed,
-        selectedLessons: Array.isArray(parsed.selectedLessons) && parsed.selectedLessons.length
-          ? parsed.selectedLessons
-          : [1]
+        ...parsed
       };
+      if (!merged.grade || merged.grade < 2 || merged.grade > 8) merged.grade = 3;
+      if (!merged.selectedLessonsByGrade || typeof merged.selectedLessonsByGrade !== "object") {
+        merged.selectedLessonsByGrade = structuredClone(defaultState.selectedLessonsByGrade);
+      }
+      if (Array.isArray(parsed.selectedLessons) && parsed.selectedLessons.length && !parsed.selectedLessonsByGrade) {
+        merged.selectedLessonsByGrade[3] = parsed.selectedLessons;
+      }
+      if (!Array.isArray(merged.selectedLessonsByGrade[merged.grade])) {
+        merged.selectedLessonsByGrade[merged.grade] = [1];
+      }
+      merged.selectedLessons = merged.selectedLessonsByGrade[merged.grade];
+      return merged;
     } catch {
       return structuredClone(defaultState);
+    }
+  }
+
+  function getCurrentLessons() {
+    window.WW_GRADES = window.WW_GRADES || {};
+    if (window.WW_GRADES[state.grade] && window.WW_GRADES[state.grade].length) {
+      return window.WW_GRADES[state.grade];
+    }
+    return window.WW_LESSONS || [];
+  }
+
+  function loadGradeScript(grade) {
+    return new Promise((resolve, reject) => {
+      window.WW_GRADES = window.WW_GRADES || {};
+      if (window.WW_GRADES[grade] && window.WW_GRADES[grade].length) {
+        loadedGradeScripts[grade] = true;
+        resolve(window.WW_GRADES[grade]);
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = `data/grade${grade}.js`;
+      script.onload = () => {
+        loadedGradeScripts[grade] = true;
+        resolve(window.WW_GRADES[grade] || []);
+      };
+      script.onerror = () => reject(new Error(`Could not load Grade ${grade} lessons.`));
+      document.body.appendChild(script);
+    });
+  }
+
+  async function switchGrade(newGrade) {
+    const g = Number(newGrade);
+    if (g < 2 || g > 8) return;
+    closeGradeDropdown();
+
+    try {
+      if (!loadedGradeScripts[g]) {
+        showToast(`Loading Grade ${g} Wordly Wise book...`);
+      }
+      await loadGradeScript(g);
+      state.grade = g;
+      if (!Array.isArray(state.selectedLessonsByGrade[g]) || state.selectedLessonsByGrade[g].length === 0) {
+        state.selectedLessonsByGrade[g] = [1];
+      }
+      state.selectedLessons = state.selectedLessonsByGrade[g];
+      saveState();
+      renderHeader();
+      renderGradeDropdown();
+      renderLessonGrid();
+      showScreen("screen-home");
+      showToast(`Switched to Wordly Wise Grade ${g}!`);
+    } catch (err) {
+      showToast(`Could not load Grade ${g} right now.`);
     }
   }
 
@@ -328,9 +403,9 @@
 
   function getAllBookWords() {
     const list = [];
-    (window.WW_LESSONS || []).forEach((lesson) => {
+    getCurrentLessons().forEach((lesson) => {
       lesson.words.forEach((w) => {
-        list.push({ ...w, lessonId: lesson.id, lessonTitle: `Lesson ${lesson.id}` });
+        list.push({ ...w, lessonId: lesson.id, lessonTitle: `Grade ${state.grade} • Lesson ${lesson.id}` });
       });
     });
     return list;
@@ -338,10 +413,10 @@
 
   function getSelectedWords() {
     const words = [];
-    (window.WW_LESSONS || []).forEach((lesson) => {
+    getCurrentLessons().forEach((lesson) => {
       if (state.selectedLessons.includes(lesson.id)) {
         lesson.words.forEach((w) => {
-          words.push({ ...w, lessonId: lesson.id, lessonTitle: `Lesson ${lesson.id}` });
+          words.push({ ...w, lessonId: lesson.id, lessonTitle: `Grade ${state.grade} • Lesson ${lesson.id}` });
         });
       }
     });
@@ -379,22 +454,77 @@
     document.getElementById("hero-avatar").textContent = emoji;
     document.getElementById("results-avatar").textContent = emoji;
     const titleTag = document.getElementById("header-title-tag");
-    if (titleTag) titleTag.textContent = `${getActiveTitleName()} • Grade 3`;
+    if (titleTag) titleTag.textContent = `${getActiveTitleName()} • Grade ${state.grade}`;
+    const heroSub = document.getElementById("hero-subtitle");
+    if (heroSub) {
+      heroSub.textContent = `Pick your Wordly Wise Grade ${state.grade} lessons below, then choose a game to practice using words in real-life contexts!`;
+    }
+    document.title = `Wordly Explorer — Grade ${state.grade} Vocabulary Game`;
     document.getElementById("total-stars").textContent = state.stars;
     document.getElementById("best-streak").textContent = state.bestStreak;
     document.getElementById("sound-toggle").textContent = state.soundOn ? "🔊" : "🔇";
     document.getElementById("custom-count-badge").textContent = state.customWords.length;
   }
 
+  function renderGradeDropdown() {
+    const list = document.getElementById("grade-dropdown-list");
+    if (!list) return;
+    list.innerHTML = "";
+    GRADE_CATALOG.forEach((item) => {
+      const isCurrent = state.grade === item.grade;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.role = "menuitem";
+      btn.className = `grade-option${isCurrent ? " active" : ""}`;
+      btn.innerHTML = `
+        <span class="grade-opt-left">
+          <span class="grade-opt-icon">${item.icon}</span>
+          <span>
+            <span class="grade-opt-title">${item.label}</span>
+            <span class="grade-opt-sub">${item.sub}</span>
+          </span>
+        </span>
+        <span class="grade-opt-check">${isCurrent ? "✓" : ""}</span>
+      `;
+      btn.addEventListener("click", () => switchGrade(item.grade));
+      list.appendChild(btn);
+    });
+  }
+
+  function toggleGradeDropdown() {
+    const menu = document.getElementById("grade-dropdown");
+    const btn = document.getElementById("brand-btn");
+    const isOpen = !menu.classList.contains("hidden");
+    if (isOpen) {
+      closeGradeDropdown();
+    } else {
+      renderGradeDropdown();
+      menu.classList.remove("hidden");
+      btn.setAttribute("aria-expanded", "true");
+    }
+  }
+
+  function closeGradeDropdown() {
+    const menu = document.getElementById("grade-dropdown");
+    const btn = document.getElementById("brand-btn");
+    if (menu) menu.classList.add("hidden");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
   // -------------------- Home / Lesson Picker --------------------
+  function getLessonStarKey(lessonId) {
+    return state.grade === 3 ? lessonId : `g${state.grade}_${lessonId}`;
+  }
+
   function renderLessonGrid() {
     const grid = document.getElementById("lesson-grid");
     grid.innerHTML = "";
 
-    const lessons = window.WW_LESSONS || [];
+    const lessons = getCurrentLessons();
     lessons.forEach((lesson) => {
       const selected = state.selectedLessons.includes(lesson.id);
-      const earned = state.lessonStars[lesson.id] || 0;
+      const earned = state.lessonStars[getLessonStarKey(lesson.id)] || 0;
+      const wordCount = lesson.words ? lesson.words.length : 10;
       const btn = document.createElement("button");
       btn.className = `lesson-chip${selected ? " selected" : ""}`;
       btn.type = "button";
@@ -402,7 +532,7 @@
         <span class="l-icon">${lesson.icon}</span>
         <span class="l-meta">
           <span class="l-title">${escapeHtml(lesson.title)}</span>
-          <span class="l-sub">10 words${earned > 0 ? ` • ⭐ ${earned}` : ""}</span>
+          <span class="l-sub">${wordCount} words${earned > 0 ? ` • ⭐ ${earned}` : ""}</span>
         </span>
       `;
       btn.addEventListener("click", () => {
@@ -432,8 +562,8 @@
     const count = state.selectedLessons.length;
     document.getElementById("selected-summary").textContent =
       count === 0
-        ? "Pick at least 1 lesson to start playing!"
-        : `${count} lesson${count === 1 ? "" : "s"} selected (${totalWords} words)`;
+        ? `Pick at least 1 Grade ${state.grade} lesson to start playing!`
+        : `Grade ${state.grade} • ${count} lesson${count === 1 ? "" : "s"} selected (${totalWords} words)`;
   }
 
   function toggleLesson(id) {
@@ -442,6 +572,7 @@
     } else {
       state.selectedLessons.push(id);
     }
+    state.selectedLessonsByGrade[state.grade] = state.selectedLessons;
     saveState();
     renderLessonGrid();
   }
@@ -736,7 +867,8 @@
       currentRound.starsEarned += bonus;
       state.stars += bonus;
       if (q.wordObj.lessonId && q.wordObj.lessonId !== "custom") {
-        state.lessonStars[q.wordObj.lessonId] = (state.lessonStars[q.wordObj.lessonId] || 0) + 1;
+        const key = getLessonStarKey(q.wordObj.lessonId);
+        state.lessonStars[key] = (state.lessonStars[key] || 0) + 1;
       }
 
       sfxCorrect(currentRound.streak);
@@ -1195,13 +1327,13 @@
   // -------------------- Printable Worksheet Builder --------------------
   function getSelectedLessonNames() {
     const names = [];
-    (window.WW_LESSONS || []).forEach((l) => {
+    getCurrentLessons().forEach((l) => {
       if (state.selectedLessons.includes(l.id)) names.push(`Lesson ${l.id}`);
     });
     if (state.selectedLessons.includes("custom") && state.customWords.length > 0) {
       names.push("Custom Words");
     }
-    return names.length ? names.join(", ") : "Grade 3";
+    return names.length ? names.join(", ") : `Grade ${state.grade}`;
   }
 
   function buildWorksheetData() {
@@ -1298,7 +1430,7 @@
     let html = `
       <div class="ws-header">
         <div class="ws-title-block">
-          <h1>Wordly Wise • Grade 3 Context Practice</h1>
+          <h1>Wordly Wise • Grade ${state.grade} Context Practice</h1>
           <p>${escapeHtml(currentWorksheet.lessonsLabel)}</p>
         </div>
         <div class="ws-student-fields">
@@ -1412,7 +1544,7 @@
           <div class="ws-header">
             <div class="ws-title-block">
               <h1>Parent Answer Key</h1>
-              <p>${escapeHtml(currentWorksheet.lessonsLabel)} • Wordly Explorer Grade 3</p>
+              <p>${escapeHtml(currentWorksheet.lessonsLabel)} • Wordly Explorer Grade ${state.grade}</p>
             </div>
           </div>
           <div class="ws-key-grid">
@@ -1458,12 +1590,37 @@
   }
 
   // -------------------- Event Wiring --------------------
-  function init() {
+  async function init() {
+    if (state.grade !== 3) {
+      try {
+        await loadGradeScript(state.grade);
+      } catch {
+        state.grade = 3;
+      }
+    }
     renderHeader();
+    renderGradeDropdown();
     renderLessonGrid();
 
-    // Top bar
-    document.getElementById("brand-btn").addEventListener("click", () => showScreen("screen-home"));
+    // Top bar & Grade Dropdown
+    document.getElementById("brand-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleGradeDropdown();
+    });
+    document.getElementById("grade-dropdown-home").addEventListener("click", () => {
+      closeGradeDropdown();
+      showScreen("screen-home");
+    });
+    document.addEventListener("click", (e) => {
+      const wrap = document.querySelector(".brand-menu-wrap");
+      if (wrap && !wrap.contains(e.target)) {
+        closeGradeDropdown();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeGradeDropdown();
+    });
+
     document.getElementById("sound-toggle").addEventListener("click", () => {
       state.soundOn = !state.soundOn;
       saveState();
@@ -1482,17 +1639,20 @@
     // Lesson quick actions
     document.getElementById("btn-select-1-5").addEventListener("click", () => {
       state.selectedLessons = [1, 2, 3, 4, 5];
+      state.selectedLessonsByGrade[state.grade] = state.selectedLessons;
       saveState();
       renderLessonGrid();
     });
     document.getElementById("btn-select-all").addEventListener("click", () => {
-      state.selectedLessons = (window.WW_LESSONS || []).map((l) => l.id);
+      state.selectedLessons = getCurrentLessons().map((l) => l.id);
       if (state.customWords.length > 0) state.selectedLessons.push("custom");
+      state.selectedLessonsByGrade[state.grade] = state.selectedLessons;
       saveState();
       renderLessonGrid();
     });
     document.getElementById("btn-clear-lessons").addEventListener("click", () => {
       state.selectedLessons = [];
+      state.selectedLessonsByGrade[state.grade] = state.selectedLessons;
       saveState();
       renderLessonGrid();
     });

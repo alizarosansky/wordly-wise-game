@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wordly Explorer — Grade 3 Vocabulary Game</title>
+  <title>Wordly Explorer — Grades 2–8 Vocabulary Game</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -13,13 +13,26 @@
 
   <!-- Top Navigation Bar -->
   <header class="topbar">
-    <button id="brand-btn" class="brand" title="Go Home">
-      <span id="header-avatar" class="brand-avatar" aria-hidden="true">🦉</span>
-      <span class="brand-text">
-        <strong>Wordly Explorer</strong>
-        <small id="header-title-tag">Word Scout • Grade 3</small>
-      </span>
-    </button>
+    <div class="brand-menu-wrap">
+      <button id="brand-btn" class="brand" aria-haspopup="true" aria-expanded="false" title="Switch Grade (Grades 2–8)">
+        <span id="header-avatar" class="brand-avatar" aria-hidden="true">🦉</span>
+        <span class="brand-text">
+          <span class="brand-title-row">
+            <strong>Wordly Explorer</strong>
+            <span class="grade-caret" aria-hidden="true">▾</span>
+          </span>
+          <small id="header-title-tag">Word Scout • Grade 3</small>
+        </span>
+      </button>
+
+      <div id="grade-dropdown" class="grade-dropdown hidden" role="menu" aria-label="Choose Wordly Wise Grade">
+        <div class="grade-dropdown-head">Choose Wordly Wise Book</div>
+        <div id="grade-dropdown-list" class="grade-dropdown-list"></div>
+        <button id="grade-dropdown-home" class="grade-dropdown-home" type="button" role="menuitem">
+          🏠 Back to Home Screen
+        </button>
+      </div>
+    </div>
 
     <div class="topbar-stats">
       <div class="stat-pill star-pill" title="Total Stars Earned">
@@ -46,7 +59,7 @@
         <div class="hero-avatar" id="hero-avatar">🦉</div>
         <div class="hero-copy">
           <h1>Ready to explore new words?</h1>
-          <p>Pick your Wordly Wise Grade 3 lessons below, then choose a game to practice using words in real-life contexts!</p>
+          <p id="hero-subtitle">Pick your Wordly Wise Grade 3 lessons below, then choose a game to practice using words in real-life contexts!</p>
         </div>
       </div>
 
@@ -414,9 +427,7 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <!-- Curriculum Data & App Script -->
-  <script src="data-part1.js"></script>
-  <script src="data-part2.js"></script>
-  <script src="data-part3.js"></script>
+  <script src="data/grade3.js"></script>
   <script src="app.js"></script>
   <script data-goatcounter="https://alizarosansky.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
