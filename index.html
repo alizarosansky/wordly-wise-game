@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wordly Explorer — Grade 3 Vocabulary Game</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="meadow">
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <button id="brand-btn" class="brand" title="Go Home">
+      <span id="header-avatar" class="brand-avatar" aria-hidden="true">🦉</span>
+      <span class="brand-text">
+        <strong>Wordly Explorer</strong>
+        <small id="header-title-tag">Word Scout • Grade 3</small>
+      </span>
+    </button>
+
+    <div class="topbar-stats">
+      <div class="stat-pill star-pill" title="Total Stars Earned">
+        <span aria-hidden="true">⭐</span>
+        <span id="total-stars">0</span>
+      </div>
+      <div class="stat-pill streak-pill" title="Best Streak">
+        <span aria-hidden="true">🔥</span>
+        <span id="best-streak">0</span>
+      </div>
+      <button id="sound-toggle" class="icon-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+        🔊
+      </button>
+      <button id="rewards-nav-btn" class="pill-btn" title="Badges & Themes">
+        🏆 Rewards
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== HOME SCREEN ==================== -->
+    <section id="screen-home" class="screen active">
+      <div class="hero-banner">
+        <div class="hero-avatar" id="hero-avatar">🦉</div>
+        <div class="hero-copy">
+          <h1>Ready to explore new words?</h1>
+          <p>Pick your Wordly Wise Grade 3 lessons below, then choose a game to practice using words in real-life contexts!</p>
+        </div>
+      </div>
+
+      <!-- Step 1: Lesson Picker -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>1. Choose Lessons</h2>
+            <p class="muted" id="selected-summary">1 lesson selected (10 words)</p>
+          </div>
+          <div class="quick-actions">
+            <button class="chip-action" id="btn-select-1-5">Lessons 1–5</button>
+            <button class="chip-action" id="btn-select-all">Select All</button>
+            <button class="chip-action" id="btn-clear-lessons">Clear</button>
+          </div>
+        </div>
+
+        <div id="lesson-grid" class="lesson-grid"></div>
+
+        <div class="utility-row">
+          <button id="btn-study-cards" class="secondary-btn">
+            🃏 Study Word Cards
+          </button>
+          <button id="btn-custom-words" class="secondary-btn">
+            ✏️ My Custom Words <span id="custom-count-badge" class="mini-badge">0</span>
+          </button>
+          <button id="btn-printable" class="secondary-btn">
+            🖨️ Printable Worksheets
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Mode Picker -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>2. Pick a Game Mode</h2>
+            <p class="muted">Play 8–10 quick rounds to earn stars, streaks, and new badges!</p>
+          </div>
+          <label class="round-len-picker">
+            Round size:
+            <select id="round-length">
+              <option value="8" selected>8 Questions</option>
+              <option value="10">10 Questions</option>
+              <option value="15">15 Questions</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="mode-grid">
+          <button class="mode-card mode-story" data-mode="story">
+            <span class="mode-icon">📖</span>
+            <h3>Story Fill-In</h3>
+            <p>Read a fun sentence and choose the vocabulary word that fits the context clue.</p>
+            <span class="mode-cta">Play Story Fill-In →</span>
+          </button>
+
+          <button class="mode-card mode-silly" data-mode="silly">
+            <span class="mode-icon">🤪</span>
+            <h3>Right or Silly?</h3>
+            <p>Is the word used the right way or in a totally silly way? You be the judge!</p>
+            <span class="mode-cta">Play Right or Silly? →</span>
+          </button>
+
+          <button class="mode-card mode-double" data-mode="double">
+            <span class="mode-icon">🔀</span>
+            <h3>Double Meaning</h3>
+            <p>Spot words that have TWO different meanings in two different sentences!</p>
+            <span class="mode-cta">Play Double Meaning →</span>
+          </button>
+
+          <button class="mode-card mode-mix" data-mode="mix">
+            <span class="mode-icon">🗺️</span>
+            <h3>Mix It Up!</h3>
+            <p>An adventure round combining Story Fill-In, Right or Silly?, and Double Meaning.</p>
+            <span class="mode-cta">Start Adventure →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME SCREEN ==================== -->
+    <section id="screen-game" class="screen">
+      <div class="game-top">
+        <button id="btn-exit-game" class="ghost-btn">← Home</button>
+        <div class="progress-wrap">
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="progress-label" class="progress-label">1 / 8</span>
+        </div>
+        <div class="game-live-stats">
+          <span class="live-badge" id="live-streak">🔥 0</span>
+          <span class="live-badge" id="live-stars">⭐ 0</span>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-card-head">
+          <span id="question-mode-tag" class="mode-tag">📖 Story Fill-In</span>
+          <span id="question-lesson-tag" class="lesson-tag">Lesson 1</span>
+          <button id="btn-read-aloud" class="read-btn" title="Listen to this question">
+            🔊 Hear It
+          </button>
+        </div>
+
+        <p id="question-instruction" class="question-instruction">
+          Which word best completes the sentence?
+        </p>
+
+        <div id="question-prompt" class="question-prompt"></div>
+
+        <!-- Hint toggle for Story Fill-In / Double Meaning -->
+        <div id="hint-row" class="hint-row">
+          <button id="btn-show-hint" class="hint-btn">💡 Need a hint?</button>
+          <p id="hint-text" class="hint-text hidden"></p>
+        </div>
+
+        <!-- Choices Area -->
+        <div id="choices-grid" class="choices-grid"></div>
+
+        <!-- Feedback Banner -->
+        <div id="feedback-box" class="feedback-box hidden">
+          <div class="feedback-head">
+            <span id="feedback-icon" class="feedback-icon">🎉</span>
+            <strong id="feedback-title">Awesome job!</strong>
+          </div>
+          <p id="feedback-body" class="feedback-body"></p>
+          <div class="feedback-actions">
+            <button id="btn-next-question" class="primary-btn">Next Question →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ROUND COMPLETE SCREEN ==================== -->
+    <section id="screen-results" class="screen">
+      <div class="results-card">
+        <div class="results-avatar" id="results-avatar">🦉</div>
+        <h2 id="results-heading">Great Exploring!</h2>
+        <p id="results-subtitle" class="muted">You practiced using new words in real contexts.</p>
+
+        <div class="results-metrics">
+          <div class="metric-box">
+            <span class="metric-val" id="res-score">8 / 8</span>
+            <span class="metric-label">Correct</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-val" id="res-stars">+12 ⭐</span>
+            <span class="metric-label">Stars Earned</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-val" id="res-streak">🔥 5</span>
+            <span class="metric-label">Best Streak</span>
+          </div>
+        </div>
+
+        <div id="res-new-badges" class="new-badges hidden">
+          <h3>🎉 New Badge Unlocked!</h3>
+          <div id="res-badges-list" class="badge-chip-row"></div>
+        </div>
+
+        <div id="res-review-section" class="review-section hidden">
+          <h3>Words to Remember</h3>
+          <div id="res-review-list" class="review-list"></div>
+        </div>
+
+        <div class="results-actions">
+          <button id="btn-play-again" class="primary-btn">Play Another Round 🔄</button>
+          <button id="btn-results-home" class="secondary-btn">Back to Lessons</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STUDY CARDS SCREEN ==================== -->
+    <section id="screen-study" class="screen">
+      <div class="subscreen-header">
+        <button class="ghost-btn" data-go-home>← Home</button>
+        <h2>🃏 Study Word Cards</h2>
+        <span id="study-count" class="muted">10 words</span>
+      </div>
+
+      <div class="study-controls">
+        <input id="study-search" type="search" placeholder="Search a word..." class="text-input" />
+      </div>
+
+      <div id="study-grid" class="study-grid"></div>
+    </section>
+
+    <!-- ==================== CUSTOM WORDS SCREEN ==================== -->
+    <section id="screen-custom" class="screen">
+      <div class="subscreen-header">
+        <button class="ghost-btn" data-go-home>← Home</button>
+        <h2>✏️ My Custom Words</h2>
+        <button id="btn-add-sample-custom" class="chip-action">+ Load 3 Sample Words</button>
+      </div>
+
+      <div class="panel">
+        <h3>Add a New Practice Word</h3>
+        <p class="muted">Parents or kids can add weekly spelling or vocabulary words! They work in Story Fill-In, Right or Silly?, and Study Cards.</p>
+
+        <form id="custom-word-form" class="custom-form">
+          <div class="form-row">
+            <label>
+              Word *
+              <input id="cw-word" type="text" required placeholder="e.g., curious" class="text-input" />
+            </label>
+            <label>
+              Part of Speech
+              <select id="cw-pos" class="text-input">
+                <option value="noun">noun</option>
+                <option value="verb">verb</option>
+                <option value="adj.">adj. (adjective)</option>
+                <option value="adv.">adv. (adverb)</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            Kid-Friendly Meaning *
+            <input id="cw-def" type="text" required placeholder="e.g., Eager to learn or find out about something." class="text-input" />
+          </label>
+
+          <label>
+            Example Sentence * <small class="muted">(Write the word in the sentence — we'll make the blank automatically!)</small>
+            <input id="cw-sentence" type="text" required placeholder="e.g., The curious kitten peeked inside the open cardboard box." class="text-input" />
+          </label>
+
+          <details class="optional-fields">
+            <summary>+ Optional: Add a 2nd meaning or a Silly Sentence</summary>
+            <label>
+              2nd Meaning (for Double Meaning mode)
+              <input id="cw-def2" type="text" placeholder="Optional second definition" class="text-input" />
+            </label>
+            <label>
+              2nd Example Sentence
+              <input id="cw-sentence2" type="text" placeholder="Optional sentence using the 2nd meaning" class="text-input" />
+            </label>
+            <label>
+              Silly / Wrong-Context Sentence
+              <input id="cw-silly" type="text" placeholder="e.g., The rock was so curious that it asked ten questions." class="text-input" />
+            </label>
+          </details>
+
+          <button type="submit" class="primary-btn">Save Word to My List</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Saved Custom Words (<span id="custom-list-count">0</span>)</h3>
+          <button id="btn-play-custom-now" class="chip-action hidden">Play Custom Words →</button>
+        </div>
+        <div id="custom-words-list" class="custom-words-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PRINTABLE WORKSHEETS SCREEN ==================== -->
+    <section id="screen-print" class="screen">
+      <div class="subscreen-header no-print">
+        <button class="ghost-btn" data-go-home>← Home</button>
+        <h2>🖨️ Printable Worksheets</h2>
+        <div class="quick-actions">
+          <button id="btn-shuffle-worksheet" class="secondary-btn">🎲 New Mix</button>
+          <button id="btn-print-now" class="primary-btn">🖨️ Print / Save PDF</button>
+        </div>
+      </div>
+
+      <div class="panel no-print">
+        <div class="panel-header">
+          <div>
+            <h3>Customize Your Worksheet</h3>
+            <p class="muted" id="print-lessons-summary">Using your selected lessons from the Home screen.</p>
+          </div>
+          <label class="round-len-picker">
+            Items per section:
+            <select id="print-count">
+              <option value="5" selected>5 items</option>
+              <option value="8">8 items</option>
+              <option value="10">10 items</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="print-options-grid">
+          <label class="checkbox-pill">
+            <input type="checkbox" id="opt-wordbank" checked />
+            <span>📦 Include Word Bank</span>
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="opt-story" checked />
+            <span>📖 Story Fill-In</span>
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="opt-silly" checked />
+            <span>🤪 Right or Silly?</span>
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="opt-double" checked />
+            <span>🔀 Double Meaning</span>
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="opt-write" checked />
+            <span>✍️ Write Your Own Sentence</span>
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="opt-answerkey" checked />
+            <span>🔑 Parent Answer Key (Page 2)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Live Paper Preview (this is what prints!) -->
+      <div id="worksheet-paper" class="worksheet-paper"></div>
+    </section>
+
+    <!-- ==================== REWARDS & THEMES SCREEN ==================== -->
+    <section id="screen-rewards" class="screen">
+      <div class="subscreen-header">
+        <button class="ghost-btn" data-go-home>← Home</button>
+        <h2>🏆 Rewards & Sticker Book</h2>
+        <span class="stat-pill star-pill">⭐ <span id="rewards-stars">0</span></span>
+      </div>
+
+      <div class="rewards-summary-bar" id="rewards-summary-bar"></div>
+
+      <div class="panel">
+        <h3>🧸 Sticker Collection <span id="stickers-progress" class="mini-badge">0 / 12</span></h3>
+        <p class="muted">Unlock stickers as you earn stars! Tap any unlocked sticker to make it bounce!</p>
+        <div id="stickers-grid" class="stickers-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h3>🐾 Explorer Companions</h3>
+        <p class="muted">Unlock fun buddies with your stars and pick who explores with you!</p>
+        <div id="companions-grid" class="shop-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h3>🏷️ Explorer Titles</h3>
+        <p class="muted">Pick a cool title to show in your header bar!</p>
+        <div id="titles-grid" class="shop-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h3>🎊 Celebration Effects</h3>
+        <p class="muted">Choose how your screen celebrates when you finish a round or hit a big streak! Tap "Preview" to test it.</p>
+        <div id="effects-grid" class="shop-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h3>🎨 Color Themes</h3>
+        <p class="muted">Unlock new color worlds (unlocking never spends or lowers your total star count!).</p>
+        <div id="themes-grid" class="shop-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h3>🏅 Explorer Badges <span id="badges-progress" class="mini-badge">0 / 14</span></h3>
+        <div id="badges-grid" class="badges-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Curriculum Data & App Script -->
+  <script src="data-part1.js"></script>
+  <script src="data-part2.js"></script>
+  <script src="data-part3.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

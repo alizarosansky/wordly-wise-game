@@ -1,0 +1,1663 @@
+// Wordly Explorer — Grade 3 Vocabulary Game Engine
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "wordly_explorer_g3_v1";
+
+  const COMPANIONS = [
+    { id: "owl", emoji: "🦉", name: "Ollie Owl", cost: 0 },
+    { id: "fox", emoji: "🦊", name: "Fina Fox", cost: 10 },
+    { id: "penguin", emoji: "🐧", name: "Pip Penguin", cost: 15 },
+    { id: "octopus", emoji: "🐙", name: "Otto Octopus", cost: 20 },
+    { id: "unicorn", emoji: "🦄", name: "Star Unicorn", cost: 25 },
+    { id: "butterfly", emoji: "🦋", name: "Bella Butterfly", cost: 35 },
+    { id: "dino", emoji: "🦖", name: "Rexy Dino", cost: 40 },
+    { id: "rocket", emoji: "🚀", name: "Rex Rocket", cost: 50 },
+    { id: "dolphin", emoji: "🐬", name: "Splash Dolphin", cost: 60 },
+    { id: "dragon", emoji: "🐉", name: "Dash Dragon", cost: 75 },
+    { id: "robot", emoji: "🤖", name: "Beep Robot", cost: 90 },
+    { id: "lion", emoji: "🦁", name: "Leo Lion", cost: 120 }
+  ];
+
+  const THEMES = [
+    { id: "meadow", emoji: "🌿", name: "Sunny Meadow", cost: 0 },
+    { id: "ocean", emoji: "🌊", name: "Ocean Explorer", cost: 15 },
+    { id: "space", emoji: "🌌", name: "Space Quest", cost: 30 },
+    { id: "jungle", emoji: "🌋", name: "Dino Jungle", cost: 40 },
+    { id: "library", emoji: "📚", name: "Cozy Library", cost: 50 },
+    { id: "candy", emoji: "🍦", name: "Candy Cloud", cost: 60 },
+    { id: "studio", emoji: "🎨", name: "Rainbow Studio", cost: 75 },
+    { id: "arctic", emoji: "❄️", name: "Arctic Frost", cost: 95 }
+  ];
+
+  const TITLES = [
+    { id: "scout", emoji: "🧭", name: "Word Scout", cost: 0 },
+    { id: "clue", emoji: "🔎", name: "Clue Finder", cost: 12 },
+    { id: "story", emoji: "📖", name: "Story Builder", cost: 25 },
+    { id: "silly", emoji: "🤪", name: "Silly Spotter", cost: 40 },
+    { id: "captain", emoji: "⛵", name: "Context Captain", cost: 65 },
+    { id: "ninja", emoji: "🥷", name: "Double-Meaning Ninja", cost: 90 },
+    { id: "wizard", emoji: "🧙", name: "Grand Word Wizard", cost: 130 }
+  ];
+
+  const EFFECTS = [
+    { id: "confetti", emoji: "🎉", name: "Classic Confetti", cost: 0 },
+    { id: "stars", emoji: "⭐", name: "Star Shower", cost: 18 },
+    { id: "rainbow", emoji: "🌈", name: "Rainbow Bubbles", cost: 35 },
+    { id: "fireworks", emoji: "🎆", name: "Emoji Fireworks", cost: 55 }
+  ];
+
+  const STICKERS = [
+    { id: "st_rainbow", emoji: "🌈", name: "Rainbow", cost: 5 },
+    { id: "st_cupcake", emoji: "🧁", name: "Cupcake", cost: 10 },
+    { id: "st_bball", emoji: "🏀", name: "Hoops", cost: 15 },
+    { id: "st_butterfly", emoji: "🦋", name: "Monarch", cost: 20 },
+    { id: "st_dolphin", emoji: "🐬", name: "Dolphin", cost: 28 },
+    { id: "st_guitar", emoji: "🎸", name: "Rockstar", cost: 35 },
+    { id: "st_dino", emoji: "🦖", name: "T-Rex", cost: 45 },
+    { id: "st_castle", emoji: "🏰", name: "Castle", cost: 55 },
+    { id: "st_ufo", emoji: "🛸", name: "Space UFO", cost: 65 },
+    { id: "st_telescope", emoji: "🔭", name: "Stargazer", cost: 75 },
+    { id: "st_crown", emoji: "👑", name: "Gold Crown", cost: 90 },
+    { id: "st_dragon", emoji: "🐉", name: "Magic Dragon", cost: 100 }
+  ];
+
+  const BADGES = [
+    { id: "first_round", emoji: "🌟", name: "First Explorer", desc: "Finish your very first round!" },
+    { id: "streak_3", emoji: "🔥", name: "On a Roll", desc: "Get 3 correct answers in a row." },
+    { id: "streak_5", emoji: "⚡", name: "Word Wizard", desc: "Get 5 correct answers in a row!" },
+    { id: "streak_8", emoji: "🚀", name: "Unstoppable", desc: "Get 8 correct answers in a row!" },
+    { id: "perfect_round", emoji: "👑", name: "Perfect Round", desc: "Score 100% on any game round." },
+    { id: "story_pro", emoji: "📖", name: "Storyteller", desc: "Complete a Story Fill-In round." },
+    { id: "silly_spotter", emoji: "🤪", name: "Silly Spotter", desc: "Complete a Right or Silly? round." },
+    { id: "double_master", emoji: "🔀", name: "Double-Meaning Pro", desc: "Complete a Double Meaning round." },
+    { id: "mix_adventurer", emoji: "🗺️", name: "Adventure Hero", desc: "Complete a Mix It Up! round." },
+    { id: "lesson_explorer", emoji: "🎒", name: "Lesson Explorer", desc: "Earn stars in 3 different lessons." },
+    { id: "star_50", emoji: "💎", name: "Star Collector", desc: "Earn 50 total stars." },
+    { id: "star_100", emoji: "🏆", name: "Century Club", desc: "Earn 100 total stars!" },
+    { id: "custom_maker", emoji: "✏️", name: "Word Creator", desc: "Add your own custom practice word." },
+    { id: "paper_pro", emoji: "🖨️", name: "Paper Pro", desc: "Build a printable practice worksheet." }
+  ];
+
+  const SAMPLE_CUSTOM_WORDS = [
+    {
+      id: "sample_1",
+      word: "curious",
+      pos: "adj.",
+      def: "Eager to learn, explore, or find out about something.",
+      blank: "The ___ kitten peeked inside the open cardboard box.",
+      right: "Being curious helps scientists discover amazing new things.",
+      silly: "The sleepy rock was so curious that it asked twenty questions.",
+      sillyWhy: "Rocks can't wonder or ask questions, so a rock cannot be curious!"
+    },
+    {
+      id: "sample_2",
+      word: "bark",
+      pos: "noun / verb",
+      def: "The tough outer covering of a tree trunk.",
+      def2: "The loud sound a dog makes.",
+      blank: "The squirrel scurried right up the rough brown ___ of the oak tree.",
+      blank2: "Our puppy lets out a happy ___ whenever the doorbell rings.",
+      right: "We felt the bumpy bark on the old pine tree.",
+      silly: "The tree began to bark loudly and chase the mail carrier down the street.",
+      sillyWhy: "Trees have bark on their trunks, but they can't bark like a dog and chase people!"
+    },
+    {
+      id: "sample_3",
+      word: "generous",
+      pos: "adj.",
+      def: "Happy to share and give freely to others.",
+      blank: "It was very ___ of Leo to share half of his strawberries with his friend.",
+      right: "Our generous neighbor baked extra muffins for everyone on the block.",
+      silly: "He hid all twenty cupcakes under his bed and refused to share one because he is so generous.",
+      sillyWhy: "Generous means happy to share—hiding all the cupcakes is the opposite of generous!"
+    }
+  ];
+
+  // -------------------- State --------------------
+  const defaultState = {
+    stars: 0,
+    bestStreak: 0,
+    roundsPlayed: 0,
+    selectedLessons: [1],
+    soundOn: true,
+    theme: "meadow",
+    unlockedThemes: ["meadow"],
+    companion: "owl",
+    unlockedCompanions: ["owl"],
+    title: "scout",
+    unlockedTitles: ["scout"],
+    effect: "confetti",
+    unlockedEffects: ["confetti"],
+    unlockedStickers: [],
+    unlockedBadges: [],
+    lessonStars: {}, // lessonId -> stars earned
+    customWords: []
+  };
+
+  let state = loadState();
+  let currentRound = null;
+  let currentWorksheet = null;
+  let audioCtx = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(defaultState);
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(defaultState),
+        ...parsed,
+        selectedLessons: Array.isArray(parsed.selectedLessons) && parsed.selectedLessons.length
+          ? parsed.selectedLessons
+          : [1]
+      };
+    } catch {
+      return structuredClone(defaultState);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage quota issues
+    }
+  }
+
+  // -------------------- Audio & Speech --------------------
+  function playTone(freqs, duration = 0.14, type = "sine") {
+    if (!state.soundOn) return;
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f, now + idx * 0.08);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.08);
+        osc.stop(now + idx * 0.08 + duration + 0.02);
+      });
+    } catch {
+      // Audio optional
+    }
+  }
+
+  function sfxCorrect(streak) {
+    if (streak >= 3) {
+      playTone([523.25, 659.25, 783.99, 1046.5], 0.16, "triangle");
+    } else {
+      playTone([523.25, 659.25], 0.14, "triangle");
+    }
+  }
+
+  function sfxWrong() {
+    playTone([280, 220], 0.18, "sine");
+  }
+
+  function sfxFanfare() {
+    playTone([523.25, 659.25, 783.99, 1046.5], 0.25, "triangle");
+  }
+
+  function speakText(text) {
+    if (!("speechSynthesis" in window)) {
+      showToast("Read-aloud is not supported in this browser.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const cleaned = text.replace(/___+/g, " blank ");
+    const utter = new SpeechSynthesisUtterance(cleaned);
+    utter.rate = 0.92;
+    utter.pitch = 1.05;
+    window.speechSynthesis.speak(utter);
+  }
+
+  // -------------------- Confetti & Celebration Effects --------------------
+  function launchConfetti(count = 65, effectOverride = null) {
+    const canvas = document.getElementById("confetti-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const mode = effectOverride || state.effect || "confetti";
+    const colors = ["#f59e0b", "#22c55e", "#3b82f6", "#ec4899", "#8b5cf6", "#ef4444", "#14b8a6"];
+    const fireworkEmojis = [getCompanionEmoji(), "⭐", "🎉", "✨", "🌟", "🚀"];
+
+    const pieces = Array.from({ length: count }, () => ({
+      x: mode === "fireworks" ? canvas.width * (0.2 + Math.random() * 0.6) : Math.random() * canvas.width,
+      y: mode === "fireworks" ? canvas.height * 0.65 : -10 - Math.random() * 140,
+      w: 8 + Math.random() * 7,
+      h: 8 + Math.random() * 8,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      emoji: fireworkEmojis[Math.floor(Math.random() * fireworkEmojis.length)],
+      vx: mode === "fireworks" ? (Math.random() - 0.5) * 11 : (Math.random() - 0.5) * 4,
+      vy: mode === "fireworks" ? -(6 + Math.random() * 8) : 2.5 + Math.random() * 4.5,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.2
+    }));
+
+    let frames = 0;
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (mode === "fireworks") p.vy += 0.22;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        if (mode === "stars") {
+          ctx.font = `${Math.round(p.w * 2)}px serif`;
+          ctx.fillText("⭐", -p.w, p.w);
+        } else if (mode === "fireworks") {
+          ctx.font = `${Math.round(p.w * 2.2)}px serif`;
+          ctx.fillText(p.emoji, -p.w, p.w);
+        } else if (mode === "rainbow") {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.w * 0.75, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        }
+        ctx.restore();
+      });
+      frames++;
+      if (frames < 115) {
+        requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // -------------------- Helpers --------------------
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function highlightWordInSentence(sentence, word) {
+    const safeSentence = escapeHtml(sentence);
+    const escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`\\b(${escapedWord}[a-z]*)\\b`, "gi");
+    return safeSentence.replace(regex, '<span class="highlight-word">$1</span>');
+  }
+
+  function formatBlankSentence(sentence, revealedWord = null) {
+    const safe = escapeHtml(sentence);
+    const replacement = revealedWord
+      ? `<span class="blank-slot">${escapeHtml(revealedWord)}</span>`
+      : `<span class="blank-slot">&nbsp;</span>`;
+    return safe.replace(/___+/g, replacement);
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => el.classList.add("hidden"), 2800);
+  }
+
+  function getAllBookWords() {
+    const list = [];
+    (window.WW_LESSONS || []).forEach((lesson) => {
+      lesson.words.forEach((w) => {
+        list.push({ ...w, lessonId: lesson.id, lessonTitle: `Lesson ${lesson.id}` });
+      });
+    });
+    return list;
+  }
+
+  function getSelectedWords() {
+    const words = [];
+    (window.WW_LESSONS || []).forEach((lesson) => {
+      if (state.selectedLessons.includes(lesson.id)) {
+        lesson.words.forEach((w) => {
+          words.push({ ...w, lessonId: lesson.id, lessonTitle: `Lesson ${lesson.id}` });
+        });
+      }
+    });
+    if (state.selectedLessons.includes("custom")) {
+      state.customWords.forEach((w) => {
+        words.push({ ...w, lessonId: "custom", lessonTitle: "Custom List" });
+      });
+    }
+    return words;
+  }
+
+  function getCompanionEmoji() {
+    const found = COMPANIONS.find((c) => c.id === state.companion);
+    return found ? found.emoji : "🦉";
+  }
+
+  function getActiveTitleName() {
+    const found = TITLES.find((t) => t.id === state.title);
+    return found ? found.name : "Word Scout";
+  }
+
+  // -------------------- Navigation & Top Bar --------------------
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+    const target = document.getElementById(id);
+    if (target) target.classList.add("active");
+    window.speechSynthesis && window.speechSynthesis.cancel();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderHeader() {
+    document.body.dataset.theme = state.theme;
+    const emoji = getCompanionEmoji();
+    document.getElementById("header-avatar").textContent = emoji;
+    document.getElementById("hero-avatar").textContent = emoji;
+    document.getElementById("results-avatar").textContent = emoji;
+    const titleTag = document.getElementById("header-title-tag");
+    if (titleTag) titleTag.textContent = `${getActiveTitleName()} • Grade 3`;
+    document.getElementById("total-stars").textContent = state.stars;
+    document.getElementById("best-streak").textContent = state.bestStreak;
+    document.getElementById("sound-toggle").textContent = state.soundOn ? "🔊" : "🔇";
+    document.getElementById("custom-count-badge").textContent = state.customWords.length;
+  }
+
+  // -------------------- Home / Lesson Picker --------------------
+  function renderLessonGrid() {
+    const grid = document.getElementById("lesson-grid");
+    grid.innerHTML = "";
+
+    const lessons = window.WW_LESSONS || [];
+    lessons.forEach((lesson) => {
+      const selected = state.selectedLessons.includes(lesson.id);
+      const earned = state.lessonStars[lesson.id] || 0;
+      const btn = document.createElement("button");
+      btn.className = `lesson-chip${selected ? " selected" : ""}`;
+      btn.type = "button";
+      btn.innerHTML = `
+        <span class="l-icon">${lesson.icon}</span>
+        <span class="l-meta">
+          <span class="l-title">${escapeHtml(lesson.title)}</span>
+          <span class="l-sub">10 words${earned > 0 ? ` • ⭐ ${earned}` : ""}</span>
+        </span>
+      `;
+      btn.addEventListener("click", () => {
+        toggleLesson(lesson.id);
+      });
+      grid.appendChild(btn);
+    });
+
+    // Add Custom Words chip if any exist
+    if (state.customWords.length > 0) {
+      const selected = state.selectedLessons.includes("custom");
+      const btn = document.createElement("button");
+      btn.className = `lesson-chip${selected ? " selected" : ""}`;
+      btn.type = "button";
+      btn.innerHTML = `
+        <span class="l-icon">✏️</span>
+        <span class="l-meta">
+          <span class="l-title">My Custom Words</span>
+          <span class="l-sub">${state.customWords.length} word${state.customWords.length === 1 ? "" : "s"}</span>
+        </span>
+      `;
+      btn.addEventListener("click", () => toggleLesson("custom"));
+      grid.appendChild(btn);
+    }
+
+    const totalWords = getSelectedWords().length;
+    const count = state.selectedLessons.length;
+    document.getElementById("selected-summary").textContent =
+      count === 0
+        ? "Pick at least 1 lesson to start playing!"
+        : `${count} lesson${count === 1 ? "" : "s"} selected (${totalWords} words)`;
+  }
+
+  function toggleLesson(id) {
+    if (state.selectedLessons.includes(id)) {
+      state.selectedLessons = state.selectedLessons.filter((x) => x !== id);
+    } else {
+      state.selectedLessons.push(id);
+    }
+    saveState();
+    renderLessonGrid();
+  }
+
+  // -------------------- Question Generation --------------------
+  function pickDistractors(targetWord, pool, allWords, count = 3) {
+    const candidates = shuffle(pool.filter((w) => w.word.toLowerCase() !== targetWord.word.toLowerCase()));
+    const chosen = [];
+    const seen = new Set([targetWord.word.toLowerCase()]);
+
+    for (const c of candidates) {
+      if (chosen.length >= count) break;
+      const key = c.word.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        chosen.push(c.word);
+      }
+    }
+    if (chosen.length < count) {
+      for (const c of shuffle(allWords)) {
+        if (chosen.length >= count) break;
+        const key = c.word.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          chosen.push(c.word);
+        }
+      }
+    }
+    return shuffle([targetWord.word, ...chosen]);
+  }
+
+  function buildStoryQuestion(wordObj, pool, allWords) {
+    const useSecond = wordObj.blank2 && Math.random() < 0.4;
+    const sentence = useSecond ? wordObj.blank2 : wordObj.blank;
+    const activeDef = useSecond && wordObj.def2 ? wordObj.def2 : wordObj.def;
+    return {
+      type: "story",
+      wordObj,
+      sentence,
+      activeDef,
+      choices: pickDistractors(wordObj, pool, allWords, 3),
+      answer: wordObj.word,
+      speakText: sentence
+    };
+  }
+
+  function buildSillyQuestion(wordObj) {
+    const hasSilly = Boolean(wordObj.silly && wordObj.silly.trim());
+    const isRight = !hasSilly ? true : Math.random() < 0.5;
+    const sentence = isRight ? wordObj.right : wordObj.silly;
+    return {
+      type: "silly",
+      wordObj,
+      sentence,
+      isRight,
+      answer: isRight ? "right" : "silly",
+      speakText: sentence
+    };
+  }
+
+  function buildDoubleQuestion(wordObj, pool, allWords) {
+    return {
+      type: "double",
+      wordObj,
+      sentence1: wordObj.blank,
+      sentence2: wordObj.blank2,
+      choices: pickDistractors(wordObj, pool, allWords, 3),
+      answer: wordObj.word,
+      speakText: `Sentence one: ${wordObj.blank}. Sentence two: ${wordObj.blank2}`
+    };
+  }
+
+  function startRound(mode) {
+    const pool = getSelectedWords();
+    if (pool.length === 0) {
+      showToast("Please pick at least one lesson first!");
+      return;
+    }
+
+    const roundLength = parseInt(document.getElementById("round-length").value, 10) || 8;
+    const allWords = getAllBookWords();
+    const doublePoolSelected = pool.filter((w) => w.def2 && w.blank2);
+    const doublePoolAll = allWords.filter((w) => w.def2 && w.blank2);
+
+    const questions = [];
+    const shuffledPool = shuffle(pool);
+
+    if (mode === "double") {
+      // Use selected double-meaning words first, top up from Book 3 if needed
+      let source = shuffle(doublePoolSelected);
+      if (source.length < roundLength) {
+        const extra = shuffle(doublePoolAll.filter((w) => !source.some((s) => s.word === w.word)));
+        source = source.concat(extra);
+        if (doublePoolSelected.length === 0) {
+          showToast("Added Book 3 double-meaning words for this round!");
+        }
+      }
+      for (let i = 0; i < Math.min(roundLength, source.length); i++) {
+        questions.push(buildDoubleQuestion(source[i], pool, allWords));
+      }
+    } else if (mode === "story") {
+      for (let i = 0; i < roundLength; i++) {
+        const w = shuffledPool[i % shuffledPool.length];
+        questions.push(buildStoryQuestion(w, pool, allWords));
+      }
+    } else if (mode === "silly") {
+      for (let i = 0; i < roundLength; i++) {
+        const w = shuffledPool[i % shuffledPool.length];
+        questions.push(buildSillyQuestion(w));
+      }
+    } else {
+      // Mix It Up!
+      let doubleIdx = 0;
+      const doubleSource = shuffle(doublePoolSelected.length ? doublePoolSelected : doublePoolAll);
+      for (let i = 0; i < roundLength; i++) {
+        const w = shuffledPool[i % shuffledPool.length];
+        if (i % 3 === 2 && doubleSource.length > 0) {
+          const dw = doubleSource[doubleIdx % doubleSource.length];
+          doubleIdx++;
+          questions.push(buildDoubleQuestion(dw, pool, allWords));
+        } else if (i % 2 === 1) {
+          questions.push(buildSillyQuestion(w));
+        } else {
+          questions.push(buildStoryQuestion(w, pool, allWords));
+        }
+      }
+    }
+
+    currentRound = {
+      mode,
+      questions,
+      index: 0,
+      correct: 0,
+      streak: 0,
+      maxStreak: 0,
+      starsEarned: 0,
+      answered: false,
+      missed: []
+    };
+
+    showScreen("screen-game");
+    renderCurrentQuestion();
+  }
+
+  // -------------------- Render Active Question --------------------
+  function renderCurrentQuestion() {
+    const q = currentRound.questions[currentRound.index];
+    currentRound.answered = false;
+
+    // Progress & live stats
+    const total = currentRound.questions.length;
+    const pct = Math.round((currentRound.index / total) * 100);
+    document.getElementById("progress-fill").style.width = `${pct}%`;
+    document.getElementById("progress-label").textContent = `${currentRound.index + 1} / ${total}`;
+    document.getElementById("live-streak").textContent = `🔥 ${currentRound.streak}`;
+    document.getElementById("live-stars").textContent = `⭐ ${currentRound.starsEarned}`;
+
+    // Tags
+    const modeTag = document.getElementById("question-mode-tag");
+    const lessonTag = document.getElementById("question-lesson-tag");
+    const instruction = document.getElementById("question-instruction");
+    const promptEl = document.getElementById("question-prompt");
+    const hintRow = document.getElementById("hint-row");
+    const hintText = document.getElementById("hint-text");
+    const choicesEl = document.getElementById("choices-grid");
+    const feedbackEl = document.getElementById("feedback-box");
+
+    lessonTag.textContent = q.wordObj.lessonTitle || "Grade 3";
+    feedbackEl.className = "feedback-box hidden";
+    hintText.classList.add("hidden");
+    choicesEl.innerHTML = "";
+
+    if (q.type === "story") {
+      modeTag.textContent = "📖 Story Fill-In";
+      instruction.textContent = "Which word fits the blank in this sentence?";
+      promptEl.innerHTML = formatBlankSentence(q.sentence);
+      hintRow.classList.remove("hidden");
+      hintText.textContent = `Clue (${q.wordObj.pos}): ${q.activeDef}`;
+
+      q.choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.type = "button";
+        btn.textContent = choice;
+        btn.dataset.value = choice;
+        btn.addEventListener("click", () => handleAnswer(choice, btn));
+        choicesEl.appendChild(btn);
+      });
+    } else if (q.type === "silly") {
+      modeTag.textContent = "🤪 Right or Silly?";
+      instruction.textContent = `Is the highlighted word "${q.wordObj.word}" used the right way or a silly way?`;
+      promptEl.innerHTML = highlightWordInSentence(q.sentence, q.wordObj.word);
+      hintRow.classList.remove("hidden");
+      hintText.textContent = `Meaning of "${q.wordObj.word}" (${q.wordObj.pos}): ${q.wordObj.def}`;
+
+      [
+        { val: "right", label: "✅ Makes Sense!" },
+        { val: "silly", label: "🤪 Silly / Wrong!" }
+      ].forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.type = "button";
+        btn.textContent = opt.label;
+        btn.dataset.value = opt.val;
+        btn.addEventListener("click", () => handleAnswer(opt.val, btn));
+        choicesEl.appendChild(btn);
+      });
+    } else if (q.type === "double") {
+      modeTag.textContent = "🔀 Double Meaning Match";
+      instruction.textContent = "One word has TWO different meanings! Which word fits BOTH blanks?";
+      promptEl.innerHTML = `
+        <div class="double-pair">
+          <div class="double-sentence">
+            <span class="double-badge">Context 1</span>
+            ${formatBlankSentence(q.sentence1)}
+          </div>
+          <div class="double-sentence">
+            <span class="double-badge">Context 2</span>
+            ${formatBlankSentence(q.sentence2)}
+          </div>
+        </div>
+      `;
+      hintRow.classList.remove("hidden");
+      hintText.textContent = `Meaning 1: ${q.wordObj.def} | Meaning 2: ${q.wordObj.def2}`;
+
+      q.choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.type = "button";
+        btn.textContent = choice;
+        btn.dataset.value = choice;
+        btn.addEventListener("click", () => handleAnswer(choice, btn));
+        choicesEl.appendChild(btn);
+      });
+    }
+  }
+
+  function handleAnswer(selectedValue, clickedBtn) {
+    if (currentRound.answered) return;
+    currentRound.answered = true;
+
+    const q = currentRound.questions[currentRound.index];
+    const isCorrect = selectedValue === q.answer;
+    const allBtns = document.querySelectorAll("#choices-grid .choice-btn");
+
+    allBtns.forEach((btn) => {
+      btn.disabled = true;
+      if (btn.dataset.value === q.answer) {
+        btn.classList.add("correct");
+      } else if (btn === clickedBtn && !isCorrect) {
+        btn.classList.add("wrong");
+      } else {
+        btn.classList.add("dim");
+      }
+    });
+
+    // Reveal filled blank in prompt for Story / Double Meaning
+    const promptEl = document.getElementById("question-prompt");
+    if (q.type === "story") {
+      promptEl.innerHTML = formatBlankSentence(q.sentence, q.wordObj.word);
+    } else if (q.type === "double") {
+      promptEl.innerHTML = `
+        <div class="double-pair">
+          <div class="double-sentence">
+            <span class="double-badge">Context 1</span>
+            ${formatBlankSentence(q.sentence1, q.wordObj.word)}
+          </div>
+          <div class="double-sentence">
+            <span class="double-badge">Context 2</span>
+            ${formatBlankSentence(q.sentence2, q.wordObj.word)}
+          </div>
+        </div>
+      `;
+    }
+
+    const feedbackEl = document.getElementById("feedback-box");
+    const fIcon = document.getElementById("feedback-icon");
+    const fTitle = document.getElementById("feedback-title");
+    const fBody = document.getElementById("feedback-body");
+
+    if (isCorrect) {
+      currentRound.correct++;
+      currentRound.streak++;
+      if (currentRound.streak > currentRound.maxStreak) {
+        currentRound.maxStreak = currentRound.streak;
+      }
+      if (currentRound.streak > state.bestStreak) {
+        state.bestStreak = currentRound.streak;
+      }
+
+      const bonus = currentRound.streak >= 3 ? 2 : 1;
+      currentRound.starsEarned += bonus;
+      state.stars += bonus;
+      if (q.wordObj.lessonId && q.wordObj.lessonId !== "custom") {
+        state.lessonStars[q.wordObj.lessonId] = (state.lessonStars[q.wordObj.lessonId] || 0) + 1;
+      }
+
+      sfxCorrect(currentRound.streak);
+      if (currentRound.streak === 5) launchConfetti(40);
+
+      feedbackEl.className = "feedback-box is-correct";
+      fIcon.textContent = currentRound.streak >= 3 ? "🔥" : "🎉";
+      fTitle.textContent = currentRound.streak >= 3
+        ? `Awesome! ${currentRound.streak} in a row! (+${bonus} ⭐)`
+        : `Spot on! (+${bonus} ⭐)`;
+    } else {
+      currentRound.streak = 0;
+      currentRound.missed.push(q.wordObj);
+      sfxWrong();
+
+      feedbackEl.className = "feedback-box is-wrong";
+      fIcon.textContent = "💡";
+      fTitle.textContent = "Good try! Let's check this word:";
+    }
+
+    // Build educational explanation
+    if (q.type === "silly") {
+      if (q.isRight) {
+        fBody.innerHTML = `<strong>"${escapeHtml(q.wordObj.word)}"</strong> makes sense here! It means: <em>${escapeHtml(q.wordObj.def)}</em>`;
+      } else {
+        const why = q.wordObj.sillyWhy || `Because "${q.wordObj.word}" actually means: ${q.wordObj.def}`;
+        fBody.innerHTML = `<strong>That was silly!</strong> ${escapeHtml(why)}<br/><em>Right example:</em> "${escapeHtml(q.wordObj.right)}"`;
+      }
+    } else if (q.type === "double") {
+      fBody.innerHTML = `<strong>${escapeHtml(q.wordObj.word)}</strong> has two meanings!<br/>• <strong>1:</strong> ${escapeHtml(q.wordObj.def)}<br/>• <strong>2:</strong> ${escapeHtml(q.wordObj.def2)}`;
+    } else {
+      fBody.innerHTML = `<strong>${escapeHtml(q.wordObj.word)}</strong> (${escapeHtml(q.wordObj.pos)}): ${escapeHtml(q.activeDef)}`;
+    }
+
+    const nextBtn = document.getElementById("btn-next-question");
+    nextBtn.textContent = currentRound.index + 1 >= currentRound.questions.length
+      ? "See My Results 🏆"
+      : "Next Question →";
+
+    document.getElementById("live-streak").textContent = `🔥 ${currentRound.streak}`;
+    document.getElementById("live-stars").textContent = `⭐ ${currentRound.starsEarned}`;
+    saveState();
+    renderHeader();
+  }
+
+  function advanceQuestion() {
+    if (!currentRound) return;
+    if (currentRound.index + 1 >= currentRound.questions.length) {
+      finishRound();
+    } else {
+      currentRound.index++;
+      renderCurrentQuestion();
+    }
+  }
+
+  function finishRound() {
+    state.roundsPlayed++;
+    const total = currentRound.questions.length;
+    const perfect = currentRound.correct === total;
+    if (perfect) {
+      currentRound.starsEarned += 3;
+      state.stars += 3;
+    }
+
+    // Check badges
+    const newlyUnlocked = [];
+    const tryUnlock = (id) => {
+      if (!state.unlockedBadges.includes(id)) {
+        state.unlockedBadges.push(id);
+        newlyUnlocked.push(BADGES.find((b) => b.id === id));
+      }
+    };
+
+    tryUnlock("first_round");
+    if (currentRound.maxStreak >= 3) tryUnlock("streak_3");
+    if (currentRound.maxStreak >= 5) tryUnlock("streak_5");
+    if (currentRound.maxStreak >= 8) tryUnlock("streak_8");
+    if (perfect) tryUnlock("perfect_round");
+    if (currentRound.mode === "story") tryUnlock("story_pro");
+    if (currentRound.mode === "silly") tryUnlock("silly_spotter");
+    if (currentRound.mode === "double") tryUnlock("double_master");
+    if (currentRound.mode === "mix") tryUnlock("mix_adventurer");
+    if (Object.keys(state.lessonStars).length >= 3) tryUnlock("lesson_explorer");
+    if (state.stars >= 50) tryUnlock("star_50");
+    if (state.stars >= 100) tryUnlock("star_100");
+
+    saveState();
+    renderHeader();
+    renderLessonGrid();
+
+    // Populate results screen
+    document.getElementById("progress-fill").style.width = "100%";
+    document.getElementById("results-heading").textContent = perfect
+      ? "Perfect Score! You're a Wordly Star!"
+      : currentRound.correct >= total * 0.7
+        ? "Great Exploring!"
+        : "Nice Practice — Keep Growing!";
+    document.getElementById("results-subtitle").textContent = perfect
+      ? "Every single context clue mastered (+3 bonus stars!)."
+      : "Every round helps new words stick in your brain.";
+
+    document.getElementById("res-score").textContent = `${currentRound.correct} / ${total}`;
+    document.getElementById("res-stars").textContent = `+${currentRound.starsEarned} ⭐`;
+    document.getElementById("res-streak").textContent = `🔥 ${currentRound.maxStreak}`;
+
+    const badgesWrap = document.getElementById("res-new-badges");
+    const badgesList = document.getElementById("res-badges-list");
+    if (newlyUnlocked.length > 0) {
+      badgesWrap.classList.remove("hidden");
+      badgesList.innerHTML = newlyUnlocked
+        .map((b) => `<span class="badge-pill">${b.emoji} ${escapeHtml(b.name)}</span>`)
+        .join("");
+    } else {
+      badgesWrap.classList.add("hidden");
+    }
+
+    const reviewWrap = document.getElementById("res-review-section");
+    const reviewList = document.getElementById("res-review-list");
+    const uniqueMissed = [];
+    const seenMissed = new Set();
+    currentRound.missed.forEach((w) => {
+      if (!seenMissed.has(w.word)) {
+        seenMissed.add(w.word);
+        uniqueMissed.push(w);
+      }
+    });
+
+    if (uniqueMissed.length > 0) {
+      reviewWrap.classList.remove("hidden");
+      reviewList.innerHTML = uniqueMissed
+        .map(
+          (w) => `
+          <div class="review-item">
+            <strong>${escapeHtml(w.word)}</strong> (${escapeHtml(w.pos)}) — ${escapeHtml(w.def)}
+          </div>`
+        )
+        .join("");
+    } else {
+      reviewWrap.classList.add("hidden");
+    }
+
+    showScreen("screen-results");
+    sfxFanfare();
+    launchConfetti(perfect ? 100 : 55);
+  }
+
+  // -------------------- Study Word Cards --------------------
+  function renderStudyCards(filter = "") {
+    const words = getSelectedWords();
+    const q = filter.trim().toLowerCase();
+    const filtered = q
+      ? words.filter((w) => w.word.toLowerCase().includes(q) || w.def.toLowerCase().includes(q))
+      : words;
+
+    document.getElementById("study-count").textContent = `${filtered.length} word${filtered.length === 1 ? "" : "s"}`;
+    const grid = document.getElementById("study-grid");
+    grid.innerHTML = "";
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<p class="muted">No words to show. Select a lesson on the Home screen or clear your search!</p>`;
+      return;
+    }
+
+    filtered.forEach((w) => {
+      const card = document.createElement("div");
+      card.className = "word-card";
+      card.innerHTML = `
+        <div class="word-card-head">
+          <span class="word-card-title">${escapeHtml(w.word)}</span>
+          <button class="icon-btn" title="Hear pronunciation" aria-label="Hear ${escapeHtml(w.word)}">🔊</button>
+        </div>
+        <div>
+          <span class="pos-tag">${escapeHtml(w.pos)}</span>
+          <span class="pos-tag">${escapeHtml(w.lessonTitle)}</span>
+        </div>
+        <p class="word-card-def"><strong>1.</strong> ${escapeHtml(w.def)}</p>
+        ${w.def2 ? `<p class="word-card-def"><strong>2.</strong> ${escapeHtml(w.def2)}</p>` : ""}
+        <p class="word-card-ex">"${escapeHtml(w.right)}"</p>
+      `;
+      card.querySelector(".icon-btn").addEventListener("click", () => {
+        speakText(`${w.word}. ${w.def}`);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  // -------------------- Custom Words Manager --------------------
+  function renderCustomWordsList() {
+    const list = document.getElementById("custom-words-list");
+    document.getElementById("custom-list-count").textContent = state.customWords.length;
+    const playBtn = document.getElementById("btn-play-custom-now");
+    playBtn.classList.toggle("hidden", state.customWords.length === 0);
+
+    if (state.customWords.length === 0) {
+      list.innerHTML = `<p class="muted">No custom words yet! Add your child's weekly spelling or vocabulary words above.</p>`;
+      return;
+    }
+
+    list.innerHTML = "";
+    state.customWords.forEach((w) => {
+      const row = document.createElement("div");
+      row.className = "custom-word-row";
+      row.innerHTML = `
+        <div>
+          <strong>${escapeHtml(w.word)}</strong> <span class="pos-tag">${escapeHtml(w.pos)}</span>
+          <p class="muted">${escapeHtml(w.def)}</p>
+        </div>
+        <button class="delete-btn" type="button">Remove</button>
+      `;
+      row.querySelector(".delete-btn").addEventListener("click", () => {
+        state.customWords = state.customWords.filter((item) => item.id !== w.id);
+        if (state.customWords.length === 0) {
+          state.selectedLessons = state.selectedLessons.filter((id) => id !== "custom");
+        }
+        saveState();
+        renderHeader();
+        renderLessonGrid();
+        renderCustomWordsList();
+        showToast(`Removed "${w.word}"`);
+      });
+      list.appendChild(row);
+    });
+  }
+
+  function makeBlankFromSentence(sentence, word) {
+    if (sentence.includes("___")) return sentence;
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`\\b${escaped}[a-z]*\\b`, "i");
+    if (regex.test(sentence)) {
+      return sentence.replace(regex, "___");
+    }
+    return `${sentence} (Word: ___)`;
+  }
+
+  // -------------------- Rewards & Themes --------------------
+  function renderRewards() {
+    document.getElementById("rewards-stars").textContent = state.stars;
+    document.getElementById("stickers-progress").textContent =
+      `${state.unlockedStickers.length} / ${STICKERS.length}`;
+    document.getElementById("badges-progress").textContent =
+      `${state.unlockedBadges.length} / ${BADGES.length}`;
+
+    // Find next locked reward cost
+    const allLockedCosts = [
+      ...STICKERS.filter((s) => !state.unlockedStickers.includes(s.id)).map((s) => s.cost),
+      ...COMPANIONS.filter((c) => !state.unlockedCompanions.includes(c.id)).map((c) => c.cost),
+      ...TITLES.filter((t) => !state.unlockedTitles.includes(t.id)).map((t) => t.cost),
+      ...EFFECTS.filter((e) => !state.unlockedEffects.includes(e.id)).map((e) => e.cost),
+      ...THEMES.filter((t) => !state.unlockedThemes.includes(t.id)).map((t) => t.cost)
+    ].filter((cost) => cost > state.stars);
+    const nextCost = allLockedCosts.length ? Math.min(...allLockedCosts) : null;
+
+    document.getElementById("rewards-summary-bar").innerHTML = `
+      <div class="summary-tile">
+        <strong>⭐ ${state.stars}</strong>
+        <span>Total Stars</span>
+      </div>
+      <div class="summary-tile">
+        <strong>🧸 ${state.unlockedStickers.length} / ${STICKERS.length}</strong>
+        <span>Stickers</span>
+      </div>
+      <div class="summary-tile">
+        <strong>🏅 ${state.unlockedBadges.length} / ${BADGES.length}</strong>
+        <span>Badges</span>
+      </div>
+      <div class="summary-tile">
+        <strong>${nextCost ? `${nextCost - state.stars} ⭐ to go` : "All Unlocked!"}</strong>
+        <span>${nextCost ? "Next Star Milestone" : "Master Collector"}</span>
+      </div>
+    `;
+
+    // Sticker Collection
+    const sGrid = document.getElementById("stickers-grid");
+    sGrid.innerHTML = "";
+    STICKERS.forEach((st) => {
+      const unlocked = state.unlockedStickers.includes(st.id);
+      const canAfford = state.stars >= st.cost;
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = `sticker-tile ${unlocked ? "unlocked" : "locked"}`;
+      tile.innerHTML = `
+        <span class="sticker-emoji">${st.emoji}</span>
+        <span class="sticker-name">${escapeHtml(st.name)}</span>
+        <span class="sticker-cost">${unlocked ? "Collected ✓" : canAfford ? `Tap to Unlock (${st.cost} ⭐)` : `🔒 ${st.cost} ⭐`}</span>
+      `;
+      tile.addEventListener("click", () => {
+        if (!unlocked) {
+          if (!canAfford) {
+            showToast(`Earn ${st.cost - state.stars} more ⭐ to unlock ${st.name}!`);
+            return;
+          }
+          state.unlockedStickers.push(st.id);
+          saveState();
+          sfxFanfare();
+          launchConfetti(35);
+          showToast(`Sticker unlocked: ${st.emoji} ${st.name}!`);
+          renderRewards();
+        } else {
+          sfxCorrect(3);
+          tile.classList.remove("bounce");
+          void tile.offsetWidth;
+          tile.classList.add("bounce");
+        }
+      });
+      sGrid.appendChild(tile);
+    });
+
+    // Companions
+    const cGrid = document.getElementById("companions-grid");
+    cGrid.innerHTML = "";
+    COMPANIONS.forEach((c) => {
+      const unlocked = state.unlockedCompanions.includes(c.id);
+      const equipped = state.companion === c.id;
+      const canAfford = state.stars >= c.cost;
+      const card = document.createElement("div");
+      card.className = `shop-card${equipped ? " equipped" : ""}`;
+      card.innerHTML = `
+        <span class="shop-icon">${c.emoji}</span>
+        <strong>${escapeHtml(c.name)}</strong>
+        <button class="shop-btn${equipped ? " equipped-btn" : ""}" ${!unlocked && !canAfford ? "disabled" : ""}>
+          ${equipped ? "Equipped ✓" : unlocked ? "Choose" : `Unlock (${c.cost} ⭐)`}
+        </button>
+      `;
+      card.querySelector(".shop-btn").addEventListener("click", () => {
+        if (!unlocked) {
+          if (state.stars < c.cost) return;
+          state.unlockedCompanions.push(c.id);
+          showToast(`Unlocked ${c.name}!`);
+          sfxFanfare();
+        }
+        state.companion = c.id;
+        saveState();
+        renderHeader();
+        renderRewards();
+      });
+      cGrid.appendChild(card);
+    });
+
+    // Explorer Titles
+    const titleGrid = document.getElementById("titles-grid");
+    titleGrid.innerHTML = "";
+    TITLES.forEach((t) => {
+      const unlocked = state.unlockedTitles.includes(t.id);
+      const equipped = state.title === t.id;
+      const canAfford = state.stars >= t.cost;
+      const card = document.createElement("div");
+      card.className = `shop-card${equipped ? " equipped" : ""}`;
+      card.innerHTML = `
+        <span class="shop-icon">${t.emoji}</span>
+        <strong>${escapeHtml(t.name)}</strong>
+        <button class="shop-btn${equipped ? " equipped-btn" : ""}" ${!unlocked && !canAfford ? "disabled" : ""}>
+          ${equipped ? "Equipped ✓" : unlocked ? "Wear Title" : `Unlock (${t.cost} ⭐)`}
+        </button>
+      `;
+      card.querySelector(".shop-btn").addEventListener("click", () => {
+        if (!unlocked) {
+          if (state.stars < t.cost) return;
+          state.unlockedTitles.push(t.id);
+          showToast(`Unlocked title: ${t.name}!`);
+          sfxFanfare();
+        }
+        state.title = t.id;
+        saveState();
+        renderHeader();
+        renderRewards();
+      });
+      titleGrid.appendChild(card);
+    });
+
+    // Celebration Effects
+    const eGrid = document.getElementById("effects-grid");
+    eGrid.innerHTML = "";
+    EFFECTS.forEach((ef) => {
+      const unlocked = state.unlockedEffects.includes(ef.id);
+      const equipped = state.effect === ef.id;
+      const canAfford = state.stars >= ef.cost;
+      const card = document.createElement("div");
+      card.className = `shop-card${equipped ? " equipped" : ""}`;
+      card.innerHTML = `
+        <span class="shop-icon">${ef.emoji}</span>
+        <strong>${escapeHtml(ef.name)}</strong>
+        <div class="shop-actions-row">
+          <button class="shop-btn${equipped ? " equipped-btn" : ""}" ${!unlocked && !canAfford ? "disabled" : ""}>
+            ${equipped ? "Active ✓" : unlocked ? "Use Effect" : `Unlock (${ef.cost} ⭐)`}
+          </button>
+          <button class="preview-btn" type="button">Preview</button>
+        </div>
+      `;
+      card.querySelector(".shop-btn").addEventListener("click", () => {
+        if (!unlocked) {
+          if (state.stars < ef.cost) return;
+          state.unlockedEffects.push(ef.id);
+          showToast(`Unlocked ${ef.name}!`);
+          sfxFanfare();
+        }
+        state.effect = ef.id;
+        saveState();
+        launchConfetti(50, ef.id);
+        renderRewards();
+      });
+      card.querySelector(".preview-btn").addEventListener("click", () => {
+        launchConfetti(45, ef.id);
+      });
+      eGrid.appendChild(card);
+    });
+
+    // Themes
+    const tGrid = document.getElementById("themes-grid");
+    tGrid.innerHTML = "";
+    THEMES.forEach((t) => {
+      const unlocked = state.unlockedThemes.includes(t.id);
+      const equipped = state.theme === t.id;
+      const canAfford = state.stars >= t.cost;
+      const card = document.createElement("div");
+      card.className = `shop-card${equipped ? " equipped" : ""}`;
+      card.innerHTML = `
+        <span class="shop-icon">${t.emoji}</span>
+        <strong>${escapeHtml(t.name)}</strong>
+        <button class="shop-btn${equipped ? " equipped-btn" : ""}" ${!unlocked && !canAfford ? "disabled" : ""}>
+          ${equipped ? "Active ✓" : unlocked ? "Use Theme" : `Unlock (${t.cost} ⭐)`}
+        </button>
+      `;
+      card.querySelector(".shop-btn").addEventListener("click", () => {
+        if (!unlocked) {
+          if (state.stars < t.cost) return;
+          state.unlockedThemes.push(t.id);
+          showToast(`Unlocked ${t.name} theme!`);
+          sfxFanfare();
+        }
+        state.theme = t.id;
+        saveState();
+        renderHeader();
+        renderRewards();
+      });
+      tGrid.appendChild(card);
+    });
+
+    // Badges
+    const bGrid = document.getElementById("badges-grid");
+    bGrid.innerHTML = "";
+    BADGES.forEach((b) => {
+      const unlocked = state.unlockedBadges.includes(b.id);
+      const card = document.createElement("div");
+      card.className = `badge-card ${unlocked ? "unlocked" : "locked"}`;
+      card.innerHTML = `
+        <span class="badge-emoji">${unlocked ? b.emoji : "🔒"}</span>
+        <div class="badge-info">
+          <strong>${escapeHtml(b.name)}</strong>
+          <small>${escapeHtml(b.desc)}</small>
+        </div>
+      `;
+      bGrid.appendChild(card);
+    });
+  }
+
+  // -------------------- Printable Worksheet Builder --------------------
+  function getSelectedLessonNames() {
+    const names = [];
+    (window.WW_LESSONS || []).forEach((l) => {
+      if (state.selectedLessons.includes(l.id)) names.push(`Lesson ${l.id}`);
+    });
+    if (state.selectedLessons.includes("custom") && state.customWords.length > 0) {
+      names.push("Custom Words");
+    }
+    return names.length ? names.join(", ") : "Grade 3";
+  }
+
+  function buildWorksheetData() {
+    const pool = getSelectedWords();
+    if (pool.length === 0) return null;
+
+    const count = parseInt(document.getElementById("print-count").value, 10) || 5;
+    const allWords = getAllBookWords();
+
+    // Story Fill-In items
+    const storyItems = shuffle(pool).slice(0, Math.min(count, pool.length)).map((w) => {
+      const useSecond = Boolean(w.blank2 && Math.random() < 0.35);
+      return {
+        word: w.word,
+        sentence: useSecond ? w.blank2 : w.blank
+      };
+    });
+
+    // Right or Silly items (balanced mix of right & silly)
+    const sillyCandidates = shuffle(pool).slice(0, Math.min(count, pool.length));
+    const sillyItems = sillyCandidates.map((w, idx) => {
+      const hasSilly = Boolean(w.silly && w.silly.trim());
+      const isRight = !hasSilly ? true : idx % 2 === 0;
+      return {
+        word: w.word,
+        isRight,
+        sentence: isRight ? w.right : w.silly,
+        why: isRight ? w.def : (w.sillyWhy || w.def)
+      };
+    });
+
+    // Double Meaning items (prefer selected lessons, top up from Book 3 if needed)
+    const doubleSelected = shuffle(pool.filter((w) => w.def2 && w.blank2));
+    const doubleAll = shuffle(allWords.filter((w) => w.def2 && w.blank2 && !doubleSelected.some((d) => d.word === w.word)));
+    const doubleCount = Math.min(4, count);
+    const doubleItems = doubleSelected.concat(doubleAll).slice(0, doubleCount).map((w) => ({
+      word: w.word,
+      sentence1: w.blank,
+      sentence2: w.blank2,
+      def: w.def,
+      def2: w.def2
+    }));
+
+    // Write Your Own Sentence items
+    const writeItems = shuffle(pool).slice(0, Math.min(3, pool.length)).map((w) => ({
+      word: w.word,
+      pos: w.pos,
+      def: w.def
+    }));
+
+    return {
+      lessonsLabel: getSelectedLessonNames(),
+      storyItems,
+      sillyItems,
+      doubleItems,
+      writeItems
+    };
+  }
+
+  function formatPaperBlank(sentence) {
+    return escapeHtml(sentence).replace(/___+/g, '<span class="ws-blank"></span>');
+  }
+
+  function boldWordInPaper(sentence, word) {
+    const safe = escapeHtml(sentence);
+    const escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`\\b(${escapedWord}[a-z]*)\\b`, "gi");
+    return safe.replace(regex, "<strong><u>$1</u></strong>");
+  }
+
+  function renderWorksheetPreview() {
+    const container = document.getElementById("worksheet-paper");
+    if (!currentWorksheet) {
+      container.innerHTML = `<p class="muted">Select at least one lesson on the Home screen to create a worksheet.</p>`;
+      return;
+    }
+
+    const showWordBank = document.getElementById("opt-wordbank").checked;
+    const showStory = document.getElementById("opt-story").checked;
+    const showSilly = document.getElementById("opt-silly").checked;
+    const showDouble = document.getElementById("opt-double").checked;
+    const showWrite = document.getElementById("opt-write").checked;
+    const showKey = document.getElementById("opt-answerkey").checked;
+
+    document.getElementById("print-lessons-summary").textContent =
+      `Ready to print for: ${currentWorksheet.lessonsLabel}`;
+
+    // Build alphabetized word bank from active fill-in sections
+    const bankSet = new Set();
+    if (showStory) currentWorksheet.storyItems.forEach((i) => bankSet.add(i.word));
+    if (showDouble) currentWorksheet.doubleItems.forEach((i) => bankSet.add(i.word));
+    const bankWords = Array.from(bankSet).sort((a, b) => a.localeCompare(b));
+
+    let html = `
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Wordly Wise • Grade 3 Context Practice</h1>
+          <p>${escapeHtml(currentWorksheet.lessonsLabel)}</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: _______________________</span>
+          <span>Date: _____________</span>
+        </div>
+      </div>
+    `;
+
+    if (showWordBank && bankWords.length > 0) {
+      html += `
+        <div class="ws-wordbank">
+          <p class="ws-wordbank-title">Word Bank</p>
+          <div class="ws-wordbank-words">
+            ${bankWords.map((w) => `<span>${escapeHtml(w)}</span>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    let partNum = 1;
+
+    if (showStory) {
+      html += `
+        <div class="ws-section">
+          <h2>Part ${partNum++}: Context Story Fill-In</h2>
+          <p class="ws-directions">Read each sentence carefully. Write the word from the Word Bank that best completes the blank.</p>
+          <ol class="ws-list">
+            ${currentWorksheet.storyItems
+              .map((item) => `<li>${formatPaperBlank(item.sentence)}</li>`)
+              .join("")}
+          </ol>
+        </div>
+      `;
+    }
+
+    if (showSilly) {
+      html += `
+        <div class="ws-section">
+          <h2>Part ${partNum++}: Right or Silly? Detective</h2>
+          <p class="ws-directions">Check whether the <strong><u>underlined word</u></strong> makes sense or is used in a silly way. If it is silly, explain why!</p>
+          <ol class="ws-list">
+            ${currentWorksheet.sillyItems
+              .map(
+                (item) => `
+                <li>
+                  <div>${boldWordInPaper(item.sentence, item.word)}</div>
+                  <div class="ws-silly-row">
+                    <span><span class="ws-checkbox"></span>Makes Sense</span>
+                    <span><span class="ws-checkbox"></span>Silly!</span>
+                    <span>If silly, why?</span>
+                    <span class="ws-why-line"></span>
+                  </div>
+                </li>`
+              )
+              .join("")}
+          </ol>
+        </div>
+      `;
+    }
+
+    if (showDouble && currentWorksheet.doubleItems.length > 0) {
+      html += `
+        <div class="ws-section">
+          <h2>Part ${partNum++}: Double Meaning Challenge</h2>
+          <p class="ws-directions">Each pair of sentences uses the SAME vocabulary word in two different ways. Write the word that fits both blanks!</p>
+          <ol class="ws-list">
+            ${currentWorksheet.doubleItems
+              .map(
+                (item) => `
+                <li class="ws-double-item">
+                  <span class="ws-double-line"><strong>A.</strong> ${formatPaperBlank(item.sentence1)}</span>
+                  <span class="ws-double-line"><strong>B.</strong> ${formatPaperBlank(item.sentence2)}</span>
+                </li>`
+              )
+              .join("")}
+          </ol>
+        </div>
+      `;
+    }
+
+    if (showWrite) {
+      html += `
+        <div class="ws-section">
+          <h2>Part ${partNum++}: Write Your Own Sentence</h2>
+          <p class="ws-directions">Use each vocabulary word in your own original sentence that shows what it means.</p>
+          <ol class="ws-list">
+            ${currentWorksheet.writeItems
+              .map(
+                (item) => `
+                <li class="ws-write-item">
+                  <strong>${escapeHtml(item.word)}</strong> <em>(${escapeHtml(item.pos)})</em> — ${escapeHtml(item.def)}
+                  <div class="ws-writing-line"></div>
+                  <div class="ws-writing-line"></div>
+                </li>`
+              )
+              .join("")}
+          </ol>
+        </div>
+      `;
+    }
+
+    if (!showStory && !showSilly && !showDouble && !showWrite) {
+      html += `<p class="muted">Check at least one activity box above to build your worksheet!</p>`;
+    }
+
+    // Parent Answer Key on a separate printed page
+    if (showKey && (showStory || showSilly || showDouble)) {
+      html += `
+        <div class="ws-answer-key">
+          <div class="ws-header">
+            <div class="ws-title-block">
+              <h1>Parent Answer Key</h1>
+              <p>${escapeHtml(currentWorksheet.lessonsLabel)} • Wordly Explorer Grade 3</p>
+            </div>
+          </div>
+          <div class="ws-key-grid">
+            ${
+              showStory
+                ? `<div class="ws-key-box">
+                    <h3>Story Fill-In</h3>
+                    <ol>${currentWorksheet.storyItems.map((i) => `<li><strong>${escapeHtml(i.word)}</strong></li>`).join("")}</ol>
+                  </div>`
+                : ""
+            }
+            ${
+              showSilly
+                ? `<div class="ws-key-box">
+                    <h3>Right or Silly?</h3>
+                    <ol>${currentWorksheet.sillyItems
+                      .map(
+                        (i) =>
+                          `<li><strong>${i.isRight ? "Makes Sense" : "Silly"}</strong> (${escapeHtml(i.word)})${
+                            !i.isRight ? ` — ${escapeHtml(i.why)}` : ""
+                          }</li>`
+                      )
+                      .join("")}</ol>
+                  </div>`
+                : ""
+            }
+            ${
+              showDouble && currentWorksheet.doubleItems.length > 0
+                ? `<div class="ws-key-box">
+                    <h3>Double Meaning</h3>
+                    <ol>${currentWorksheet.doubleItems
+                      .map((i) => `<li><strong>${escapeHtml(i.word)}</strong> (${escapeHtml(i.def)} / ${escapeHtml(i.def2)})</li>`)
+                      .join("")}</ol>
+                  </div>`
+                : ""
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = html;
+  }
+
+  // -------------------- Event Wiring --------------------
+  function init() {
+    renderHeader();
+    renderLessonGrid();
+
+    // Top bar
+    document.getElementById("brand-btn").addEventListener("click", () => showScreen("screen-home"));
+    document.getElementById("sound-toggle").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      renderHeader();
+      showToast(state.soundOn ? "Sound effects ON" : "Sound effects OFF");
+    });
+    document.getElementById("rewards-nav-btn").addEventListener("click", () => {
+      renderRewards();
+      showScreen("screen-rewards");
+    });
+
+    document.querySelectorAll("[data-go-home]").forEach((btn) => {
+      btn.addEventListener("click", () => showScreen("screen-home"));
+    });
+
+    // Lesson quick actions
+    document.getElementById("btn-select-1-5").addEventListener("click", () => {
+      state.selectedLessons = [1, 2, 3, 4, 5];
+      saveState();
+      renderLessonGrid();
+    });
+    document.getElementById("btn-select-all").addEventListener("click", () => {
+      state.selectedLessons = (window.WW_LESSONS || []).map((l) => l.id);
+      if (state.customWords.length > 0) state.selectedLessons.push("custom");
+      saveState();
+      renderLessonGrid();
+    });
+    document.getElementById("btn-clear-lessons").addEventListener("click", () => {
+      state.selectedLessons = [];
+      saveState();
+      renderLessonGrid();
+    });
+
+    // Mode buttons
+    document.querySelectorAll(".mode-card").forEach((card) => {
+      card.addEventListener("click", () => startRound(card.dataset.mode));
+    });
+
+    // Study cards
+    document.getElementById("btn-study-cards").addEventListener("click", () => {
+      if (getSelectedWords().length === 0) {
+        showToast("Pick at least 1 lesson to study!");
+        return;
+      }
+      document.getElementById("study-search").value = "";
+      renderStudyCards("");
+      showScreen("screen-study");
+    });
+    document.getElementById("study-search").addEventListener("input", (e) => {
+      renderStudyCards(e.target.value);
+    });
+
+    // Custom words
+    document.getElementById("btn-custom-words").addEventListener("click", () => {
+      renderCustomWordsList();
+      showScreen("screen-custom");
+    });
+
+    // Printable worksheets
+    document.getElementById("btn-printable").addEventListener("click", () => {
+      if (getSelectedWords().length === 0) {
+        showToast("Pick at least 1 lesson to build a worksheet!");
+        return;
+      }
+      if (!state.unlockedBadges.includes("paper_pro")) {
+        state.unlockedBadges.push("paper_pro");
+        saveState();
+      }
+      currentWorksheet = buildWorksheetData();
+      renderWorksheetPreview();
+      showScreen("screen-print");
+    });
+
+    document.getElementById("btn-shuffle-worksheet").addEventListener("click", () => {
+      currentWorksheet = buildWorksheetData();
+      renderWorksheetPreview();
+      showToast("Created a fresh worksheet mix!");
+    });
+
+    document.getElementById("btn-print-now").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("print-count").addEventListener("change", () => {
+      currentWorksheet = buildWorksheetData();
+      renderWorksheetPreview();
+    });
+
+    ["opt-wordbank", "opt-story", "opt-silly", "opt-double", "opt-write", "opt-answerkey"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", renderWorksheetPreview);
+    });
+
+    document.getElementById("custom-word-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const word = document.getElementById("cw-word").value.trim();
+      const pos = document.getElementById("cw-pos").value;
+      const def = document.getElementById("cw-def").value.trim();
+      const rawSentence = document.getElementById("cw-sentence").value.trim();
+      const def2 = document.getElementById("cw-def2").value.trim();
+      const rawSentence2 = document.getElementById("cw-sentence2").value.trim();
+      const silly = document.getElementById("cw-silly").value.trim();
+
+      if (!word || !def || !rawSentence) return;
+
+      const entry = {
+        id: `cw_${Date.now()}`,
+        word,
+        pos,
+        def,
+        blank: makeBlankFromSentence(rawSentence, word),
+        right: rawSentence.replace(/___+/g, word),
+        silly: silly || `I put a giant ${word} inside my pocket and flew to the moon on a pancake.`,
+        sillyWhy: silly
+          ? `Remember, "${word}" means: ${def}`
+          : `That sentence was totally silly! "${word}" actually means: ${def}`
+      };
+
+      if (def2 && rawSentence2) {
+        entry.def2 = def2;
+        entry.blank2 = makeBlankFromSentence(rawSentence2, word);
+      }
+
+      state.customWords.push(entry);
+      if (!state.selectedLessons.includes("custom")) {
+        state.selectedLessons.push("custom");
+      }
+      if (!state.unlockedBadges.includes("custom_maker")) {
+        state.unlockedBadges.push("custom_maker");
+      }
+
+      saveState();
+      renderHeader();
+      renderLessonGrid();
+      renderCustomWordsList();
+      e.target.reset();
+      showToast(`Saved "${word}" to My Custom Words!`);
+    });
+
+    document.getElementById("btn-add-sample-custom").addEventListener("click", () => {
+      let added = 0;
+      SAMPLE_CUSTOM_WORDS.forEach((sample) => {
+        if (!state.customWords.some((w) => w.word.toLowerCase() === sample.word.toLowerCase())) {
+          state.customWords.push({ ...sample, id: `sample_${Date.now()}_${added}` });
+          added++;
+        }
+      });
+      if (!state.selectedLessons.includes("custom")) {
+        state.selectedLessons.push("custom");
+      }
+      saveState();
+      renderHeader();
+      renderLessonGrid();
+      renderCustomWordsList();
+      showToast(added > 0 ? `Added ${added} sample words!` : "Sample words are already in your list!");
+    });
+
+    document.getElementById("btn-play-custom-now").addEventListener("click", () => {
+      state.selectedLessons = ["custom"];
+      saveState();
+      renderLessonGrid();
+      startRound("mix");
+    });
+
+    // Game controls
+    document.getElementById("btn-exit-game").addEventListener("click", () => {
+      showScreen("screen-home");
+    });
+    document.getElementById("btn-read-aloud").addEventListener("click", () => {
+      if (!currentRound) return;
+      const q = currentRound.questions[currentRound.index];
+      speakText(q.speakText);
+    });
+    document.getElementById("btn-show-hint").addEventListener("click", () => {
+      document.getElementById("hint-text").classList.remove("hidden");
+    });
+    document.getElementById("btn-next-question").addEventListener("click", advanceQuestion);
+
+    // Results controls
+    document.getElementById("btn-play-again").addEventListener("click", () => {
+      if (currentRound) startRound(currentRound.mode);
+    });
+    document.getElementById("btn-results-home").addEventListener("click", () => {
+      showScreen("screen-home");
+    });
+
+    // Keyboard support during gameplay (Enter for Next)
+    document.addEventListener("keydown", (e) => {
+      const gameActive = document.getElementById("screen-game").classList.contains("active");
+      if (!gameActive || !currentRound) return;
+      if (e.key === "Enter" && currentRound.answered) {
+        advanceQuestion();
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
