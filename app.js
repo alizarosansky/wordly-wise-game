@@ -447,6 +447,56 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function spawnStarPop(anchorEl, bonus) {
+    if (!anchorEl) return;
+    const rect = anchorEl.getBoundingClientRect();
+    const el = document.createElement("div");
+    el.className = "star-pop";
+    el.textContent = `+${bonus} ⭐`;
+    el.style.left = `${rect.left + rect.width / 2}px`;
+    el.style.top = `${rect.top + 8}px`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 980);
+  }
+
+  const COMPANION_CHEERS = [
+    "High-five! Ready to crush some new words? 🙌",
+    "Did you know some words have TWO meanings? 🔀",
+    "Watch out for silly sentences—spot the tricks! 🤪",
+    "Earn 3 in a row for double ⭐ bonus stars! 🔥",
+    "Every round brings new stickers & buddies closer! 🧸",
+    "You've got this, Wordly Explorer! 🌟"
+  ];
+  let cheerIdx = 0;
+
+  function updateHeroUnlockPill() {
+    const pill = document.getElementById("hero-next-unlock");
+    if (!pill) return;
+    const lockedItems = [
+      ...STICKERS.filter((s) => !state.unlockedStickers.includes(s.id)).map((s) => ({ name: `${s.emoji} ${s.name}`, cost: s.cost })),
+      ...COMPANIONS.filter((c) => !state.unlockedCompanions.includes(c.id)).map((c) => ({ name: `${c.emoji} ${c.name}`, cost: c.cost })),
+      ...TITLES.filter((t) => !state.unlockedTitles.includes(t.id)).map((t) => ({ name: `${t.emoji} ${t.name}`, cost: t.cost })),
+      ...EFFECTS.filter((e) => !state.unlockedEffects.includes(e.id)).map((e) => ({ name: `${e.emoji} ${e.name}`, cost: e.cost })),
+      ...THEMES.filter((t) => !state.unlockedThemes.includes(t.id)).map((t) => ({ name: `${t.emoji} ${t.name}`, cost: t.cost }))
+    ];
+    const affordable = lockedItems.filter((i) => i.cost <= state.stars);
+    if (affordable.length > 0) {
+      pill.textContent = `🎁 ${affordable.length} reward${affordable.length === 1 ? "" : "s"} ready to unlock in 🏆 Rewards!`;
+      pill.classList.remove("hidden");
+      return;
+    }
+    const upcoming = lockedItems.filter((i) => i.cost > state.stars).sort((a, b) => a.cost - b.cost);
+    if (upcoming.length > 0) {
+      const next = upcoming[0];
+      const diff = next.cost - state.stars;
+      pill.textContent = `🎯 Next unlock: ${next.name} (${diff} ⭐ to go)`;
+      pill.classList.remove("hidden");
+    } else {
+      pill.textContent = "👑 Master Collector — Every reward unlocked!";
+      pill.classList.remove("hidden");
+    }
+  }
+
   function renderHeader() {
     document.body.dataset.theme = state.theme;
     const emoji = getCompanionEmoji();
@@ -464,6 +514,7 @@
     document.getElementById("best-streak").textContent = state.bestStreak;
     document.getElementById("sound-toggle").textContent = state.soundOn ? "🔊" : "🔇";
     document.getElementById("custom-count-badge").textContent = state.customWords.length;
+    updateHeroUnlockPill();
   }
 
   function renderGradeDropdown() {
@@ -727,7 +778,9 @@
     const pct = Math.round((currentRound.index / total) * 100);
     document.getElementById("progress-fill").style.width = `${pct}%`;
     document.getElementById("progress-label").textContent = `${currentRound.index + 1} / ${total}`;
-    document.getElementById("live-streak").textContent = `🔥 ${currentRound.streak}`;
+    const streakBadge = document.getElementById("live-streak");
+    streakBadge.textContent = `🔥 ${currentRound.streak}`;
+    streakBadge.classList.toggle("hot-streak", currentRound.streak >= 3);
     document.getElementById("live-stars").textContent = `⭐ ${currentRound.starsEarned}`;
 
     // Tags
@@ -752,11 +805,11 @@
       hintRow.classList.remove("hidden");
       hintText.textContent = `Clue (${q.wordObj.pos}): ${q.activeDef}`;
 
-      q.choices.forEach((choice) => {
+      q.choices.forEach((choice, idx) => {
         const btn = document.createElement("button");
         btn.className = "choice-btn";
         btn.type = "button";
-        btn.textContent = choice;
+        btn.innerHTML = `<span class="choice-letter">${String.fromCharCode(65 + idx)}</span><span>${escapeHtml(choice)}</span>`;
         btn.dataset.value = choice;
         btn.addEventListener("click", () => handleAnswer(choice, btn));
         choicesEl.appendChild(btn);
@@ -798,11 +851,11 @@
       hintRow.classList.remove("hidden");
       hintText.textContent = `Meaning 1: ${q.wordObj.def} | Meaning 2: ${q.wordObj.def2}`;
 
-      q.choices.forEach((choice) => {
+      q.choices.forEach((choice, idx) => {
         const btn = document.createElement("button");
         btn.className = "choice-btn";
         btn.type = "button";
-        btn.textContent = choice;
+        btn.innerHTML = `<span class="choice-letter">${String.fromCharCode(65 + idx)}</span><span>${escapeHtml(choice)}</span>`;
         btn.dataset.value = choice;
         btn.addEventListener("click", () => handleAnswer(choice, btn));
         choicesEl.appendChild(btn);
@@ -872,6 +925,7 @@
       }
 
       sfxCorrect(currentRound.streak);
+      spawnStarPop(clickedBtn, bonus);
       if (currentRound.streak === 5) launchConfetti(40);
 
       feedbackEl.className = "feedback-box is-correct";
@@ -908,7 +962,9 @@
       ? "See My Results 🏆"
       : "Next Question →";
 
-    document.getElementById("live-streak").textContent = `🔥 ${currentRound.streak}`;
+    const streakBadge = document.getElementById("live-streak");
+    streakBadge.textContent = `🔥 ${currentRound.streak}`;
+    streakBadge.classList.toggle("hot-streak", currentRound.streak >= 3);
     document.getElementById("live-stars").textContent = `⭐ ${currentRound.starsEarned}`;
     saveState();
     renderHeader();
@@ -1601,6 +1657,21 @@
     renderHeader();
     renderGradeDropdown();
     renderLessonGrid();
+
+    // Interactive Hero Companion cheer
+    document.getElementById("hero-avatar").addEventListener("click", (e) => {
+      const avatarBtn = e.currentTarget;
+      avatarBtn.classList.remove("cheer");
+      void avatarBtn.offsetWidth;
+      avatarBtn.classList.add("cheer");
+      sfxCorrect(3);
+      launchConfetti(22);
+      const speech = document.getElementById("hero-speech");
+      if (speech) {
+        speech.textContent = COMPANION_CHEERS[cheerIdx % COMPANION_CHEERS.length];
+        cheerIdx++;
+      }
+    });
 
     // Top bar & Grade Dropdown
     document.getElementById("brand-btn").addEventListener("click", (e) => {
