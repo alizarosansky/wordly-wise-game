@@ -1658,20 +1658,33 @@
     renderGradeDropdown();
     renderLessonGrid();
 
-    // Interactive Hero Companion cheer
-    document.getElementById("hero-avatar").addEventListener("click", (e) => {
-      const avatarBtn = e.currentTarget;
-      avatarBtn.classList.remove("cheer");
-      void avatarBtn.offsetWidth;
-      avatarBtn.classList.add("cheer");
+    // Interactive Hero Companion high-five (works on both the owl avatar and the speech bubble!)
+    function triggerHighFive() {
+      const avatarBtn = document.getElementById("hero-avatar");
+      if (avatarBtn) {
+        avatarBtn.classList.remove("cheer");
+        void avatarBtn.offsetWidth;
+        avatarBtn.classList.add("cheer");
+        const rect = avatarBtn.getBoundingClientRect();
+        const pop = document.createElement("div");
+        pop.className = "star-pop";
+        pop.textContent = "🙌 High-Five!";
+        pop.style.left = `${rect.left + rect.width / 2}px`;
+        pop.style.top = `${rect.top}px`;
+        document.body.appendChild(pop);
+        setTimeout(() => pop.remove(), 980);
+      }
       sfxCorrect(3);
-      launchConfetti(22);
+      launchConfetti(28);
       const speech = document.getElementById("hero-speech");
       if (speech) {
         speech.textContent = COMPANION_CHEERS[cheerIdx % COMPANION_CHEERS.length];
         cheerIdx++;
       }
-    });
+    }
+
+    document.getElementById("hero-avatar").addEventListener("click", triggerHighFive);
+    document.getElementById("hero-speech").addEventListener("click", triggerHighFive);
 
     // Top bar & Grade Dropdown
     document.getElementById("brand-btn").addEventListener("click", (e) => {
