@@ -130,8 +130,9 @@
     stars: 0,
     bestStreak: 0,
     roundsPlayed: 0,
-    selectedLessons: [1],
-    selectedLessonsByGrade: { 2: [1], 3: [1], 4: [1], 5: [1], 6: [1], 7: [1], 8: [1] },
+    selectedLessons: [],
+    selectedLessonsByGrade: { 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] },
+    multiSelect: false,
     soundOn: true,
     theme: "meadow",
     unlockedThemes: ["meadow"],
@@ -163,16 +164,10 @@
         ...parsed
       };
       if (!merged.grade || merged.grade < 2 || merged.grade > 8) merged.grade = 3;
-      if (!merged.selectedLessonsByGrade || typeof merged.selectedLessonsByGrade !== "object") {
-        merged.selectedLessonsByGrade = structuredClone(defaultState.selectedLessonsByGrade);
-      }
-      if (Array.isArray(parsed.selectedLessons) && parsed.selectedLessons.length && !parsed.selectedLessonsByGrade) {
-        merged.selectedLessonsByGrade[3] = parsed.selectedLessons;
-      }
-      if (!Array.isArray(merged.selectedLessonsByGrade[merged.grade])) {
-        merged.selectedLessonsByGrade[merged.grade] = [1];
-      }
-      merged.selectedLessons = merged.selectedLessonsByGrade[merged.grade];
+      // Start with no lessons pre-selected and single-lesson mode on page load
+      merged.multiSelect = false;
+      merged.selectedLessons = [];
+      merged.selectedLessonsByGrade = structuredClone(defaultState.selectedLessonsByGrade);
       return merged;
     } catch {
       return structuredClone(defaultState);
@@ -217,8 +212,8 @@
       }
       await loadGradeScript(g);
       state.grade = g;
-      if (!Array.isArray(state.selectedLessonsByGrade[g]) || state.selectedLessonsByGrade[g].length === 0) {
-        state.selectedLessonsByGrade[g] = [1];
+      if (!Array.isArray(state.selectedLessonsByGrade[g])) {
+        state.selectedLessonsByGrade[g] = [];
       }
       state.selectedLessons = state.selectedLessonsByGrade[g];
       saveState();
@@ -613,15 +608,36 @@
     const count = state.selectedLessons.length;
     document.getElementById("selected-summary").textContent =
       count === 0
-        ? `Pick at least 1 Grade ${state.grade} lesson to start playing!`
+        ? `Pick a Grade ${state.grade} lesson below to start playing!`
         : `Grade ${state.grade} • ${count} lesson${count === 1 ? "" : "s"} selected (${totalWords} words)`;
+
+    // Update Select Multiple toggle & bulk buttons visibility
+    const multiBtn = document.getElementById("btn-multi-toggle");
+    const btn15 = document.getElementById("btn-select-1-5");
+    const btnAll = document.getElementById("btn-select-all");
+    if (multiBtn) {
+      multiBtn.classList.toggle("active", state.multiSelect);
+      multiBtn.setAttribute("aria-pressed", state.multiSelect ? "true" : "false");
+      multiBtn.textContent = state.multiSelect ? "✅ Multi-Select ON" : "☑️ Select Multiple";
+    }
+    if (btn15) btn15.classList.toggle("hidden", !state.multiSelect);
+    if (btnAll) btnAll.classList.toggle("hidden", !state.multiSelect);
   }
 
   function toggleLesson(id) {
-    if (state.selectedLessons.includes(id)) {
-      state.selectedLessons = state.selectedLessons.filter((x) => x !== id);
+    if (state.multiSelect) {
+      if (state.selectedLessons.includes(id)) {
+        state.selectedLessons = state.selectedLessons.filter((x) => x !== id);
+      } else {
+        state.selectedLessons.push(id);
+      }
     } else {
-      state.selectedLessons.push(id);
+      // Single-lesson mode: click to select just this one (or unselect if already chosen)
+      if (state.selectedLessons.length === 1 && state.selectedLessons[0] === id) {
+        state.selectedLessons = [];
+      } else {
+        state.selectedLessons = [id];
+      }
     }
     state.selectedLessonsByGrade[state.grade] = state.selectedLessons;
     saveState();
@@ -1720,7 +1736,18 @@
       btn.addEventListener("click", () => showScreen("screen-home"));
     });
 
-    // Lesson quick actions
+    // Lesson quick actions & Select Multiple toggle
+    document.getElementById("btn-multi-toggle").addEventListener("click", () => {
+      state.multiSelect = !state.multiSelect;
+      if (!state.multiSelect && state.selectedLessons.length > 1) {
+        state.selectedLessons = [state.selectedLessons[0]];
+        state.selectedLessonsByGrade[state.grade] = state.selectedLessons;
+      }
+      saveState();
+      renderLessonGrid();
+      showToast(state.multiSelect ? "Multi-select ON — pick as many lessons as you want!" : "Single-lesson mode ON");
+    });
+
     document.getElementById("btn-select-1-5").addEventListener("click", () => {
       state.selectedLessons = [1, 2, 3, 4, 5];
       state.selectedLessonsByGrade[state.grade] = state.selectedLessons;

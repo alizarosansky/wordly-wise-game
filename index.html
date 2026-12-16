@@ -69,13 +69,16 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h2>1. Choose Lessons</h2>
-            <p class="muted" id="selected-summary">1 lesson selected (10 words)</p>
+            <h2>1. Choose a Lesson</h2>
+            <p class="muted" id="selected-summary">Pick a Grade 3 lesson below to start playing!</p>
           </div>
           <div class="quick-actions">
-            <button class="chip-action" id="btn-select-1-5">Lessons 1–5</button>
-            <button class="chip-action" id="btn-select-all">Select All</button>
-            <button class="chip-action" id="btn-clear-lessons">Clear</button>
+            <button class="chip-action multi-toggle" id="btn-multi-toggle" type="button" aria-pressed="false">
+              ☑️ Select Multiple
+            </button>
+            <button class="chip-action hidden" id="btn-select-1-5" type="button">Lessons 1–5</button>
+            <button class="chip-action hidden" id="btn-select-all" type="button">Select All</button>
+            <button class="chip-action" id="btn-clear-lessons" type="button">Clear</button>
           </div>
         </div>
 

@@ -569,6 +569,12 @@ body[data-theme="space"] .hero-speech {
   background: var(--primary-soft);
 }
 
+.chip-action.multi-toggle.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
 /* Lesson Grid */
 .lesson-grid {
   display: grid;
