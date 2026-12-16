@@ -722,44 +722,41 @@
     const roundLength = parseInt(document.getElementById("round-length").value, 10) || 8;
     const allWords = getAllBookWords();
     const doublePoolSelected = pool.filter((w) => w.def2 && w.blank2);
-    const doublePoolAll = allWords.filter((w) => w.def2 && w.blank2);
 
     const questions = [];
     const shuffledPool = shuffle(pool);
 
     if (mode === "double") {
-      // Use selected double-meaning words first, top up from Book 3 if needed
-      let source = shuffle(doublePoolSelected);
-      if (source.length < roundLength) {
-        const extra = shuffle(doublePoolAll.filter((w) => !source.some((s) => s.word === w.word)));
-        source = source.concat(extra);
-        if (doublePoolSelected.length === 0) {
-          showToast("Added Book 3 double-meaning words for this round!");
-        }
+      // Strictly use ONLY double-meaning words from the selected lesson(s)
+      const source = shuffle(doublePoolSelected);
+      if (source.length === 0) {
+        showToast("No double-meaning words in this lesson yet—try Story Fill-In or Right or Silly?!");
+        return;
       }
-      for (let i = 0; i < Math.min(roundLength, source.length); i++) {
+      const count = Math.min(roundLength, source.length);
+      for (let i = 0; i < count; i++) {
         questions.push(buildDoubleQuestion(source[i], pool, allWords));
       }
     } else if (mode === "story") {
-      for (let i = 0; i < roundLength; i++) {
-        const w = shuffledPool[i % shuffledPool.length];
-        questions.push(buildStoryQuestion(w, pool, allWords));
+      const count = Math.min(roundLength, shuffledPool.length);
+      for (let i = 0; i < count; i++) {
+        questions.push(buildStoryQuestion(shuffledPool[i], pool, allWords));
       }
     } else if (mode === "silly") {
-      for (let i = 0; i < roundLength; i++) {
-        const w = shuffledPool[i % shuffledPool.length];
-        questions.push(buildSillyQuestion(w));
+      const count = Math.min(roundLength, shuffledPool.length);
+      for (let i = 0; i < count; i++) {
+        questions.push(buildSillyQuestion(shuffledPool[i]));
       }
     } else {
-      // Mix It Up!
+      // Mix It Up! — strictly from the selected lesson(s)
       let doubleIdx = 0;
-      const doubleSource = shuffle(doublePoolSelected.length ? doublePoolSelected : doublePoolAll);
-      for (let i = 0; i < roundLength; i++) {
-        const w = shuffledPool[i % shuffledPool.length];
-        if (i % 3 === 2 && doubleSource.length > 0) {
-          const dw = doubleSource[doubleIdx % doubleSource.length];
+      const doubleSource = shuffle(doublePoolSelected);
+      const count = Math.min(roundLength, shuffledPool.length);
+      for (let i = 0; i < count; i++) {
+        const w = shuffledPool[i];
+        if (i % 3 === 2 && doubleIdx < doubleSource.length) {
+          questions.push(buildDoubleQuestion(doubleSource[doubleIdx], pool, allWords));
           doubleIdx++;
-          questions.push(buildDoubleQuestion(dw, pool, allWords));
         } else if (i % 2 === 1) {
           questions.push(buildSillyQuestion(w));
         } else {
@@ -1437,11 +1434,10 @@
       };
     });
 
-    // Double Meaning items (prefer selected lessons, top up from Book 3 if needed)
+    // Double Meaning items — strictly from selected lesson(s) only
     const doubleSelected = shuffle(pool.filter((w) => w.def2 && w.blank2));
-    const doubleAll = shuffle(allWords.filter((w) => w.def2 && w.blank2 && !doubleSelected.some((d) => d.word === w.word)));
-    const doubleCount = Math.min(4, count);
-    const doubleItems = doubleSelected.concat(doubleAll).slice(0, doubleCount).map((w) => ({
+    const doubleCount = Math.min(4, count, doubleSelected.length);
+    const doubleItems = doubleSelected.slice(0, doubleCount).map((w) => ({
       word: w.word,
       sentence1: w.blank,
       sentence2: w.blank2,
