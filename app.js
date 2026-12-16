@@ -128,6 +128,7 @@
   const defaultState = {
     grade: 3,
     stars: 0,
+    lifetimeStars: 0,
     bestStreak: 0,
     roundsPlayed: 0,
     selectedLessons: [],
@@ -164,6 +165,9 @@
         ...parsed
       };
       if (!merged.grade || merged.grade < 2 || merged.grade > 8) merged.grade = 3;
+      if (typeof merged.lifetimeStars !== "number" || merged.lifetimeStars < merged.stars) {
+        merged.lifetimeStars = merged.stars;
+      }
       // Start with no lessons pre-selected and single-lesson mode on page load
       merged.multiSelect = false;
       merged.selectedLessons = [];
@@ -932,6 +936,7 @@
       const bonus = currentRound.streak >= 3 ? 2 : 1;
       currentRound.starsEarned += bonus;
       state.stars += bonus;
+      state.lifetimeStars = (state.lifetimeStars || 0) + bonus;
       if (q.wordObj.lessonId && q.wordObj.lessonId !== "custom") {
         const key = getLessonStarKey(q.wordObj.lessonId);
         state.lessonStars[key] = (state.lessonStars[key] || 0) + 1;
@@ -1000,6 +1005,7 @@
     if (perfect) {
       currentRound.starsEarned += 3;
       state.stars += 3;
+      state.lifetimeStars = (state.lifetimeStars || 0) + 3;
     }
 
     // Check badges
@@ -1021,8 +1027,9 @@
     if (currentRound.mode === "double") tryUnlock("double_master");
     if (currentRound.mode === "mix") tryUnlock("mix_adventurer");
     if (Object.keys(state.lessonStars).length >= 3) tryUnlock("lesson_explorer");
-    if (state.stars >= 50) tryUnlock("star_50");
-    if (state.stars >= 100) tryUnlock("star_100");
+    const totalEarned = state.lifetimeStars || state.stars;
+    if (totalEarned >= 50) tryUnlock("star_50");
+    if (totalEarned >= 100) tryUnlock("star_100");
 
     saveState();
     renderHeader();
@@ -1193,7 +1200,7 @@
     document.getElementById("rewards-summary-bar").innerHTML = `
       <div class="summary-tile">
         <strong>⭐ ${state.stars}</strong>
-        <span>Total Stars</span>
+        <span>Stars to Spend</span>
       </div>
       <div class="summary-tile">
         <strong>🧸 ${state.unlockedStickers.length} / ${STICKERS.length}</strong>
@@ -1221,19 +1228,21 @@
       tile.innerHTML = `
         <span class="sticker-emoji">${st.emoji}</span>
         <span class="sticker-name">${escapeHtml(st.name)}</span>
-        <span class="sticker-cost">${unlocked ? "Collected ✓" : canAfford ? `Tap to Unlock (${st.cost} ⭐)` : `🔒 ${st.cost} ⭐`}</span>
+        <span class="sticker-cost">${unlocked ? "Collected ✓" : canAfford ? `Buy (${st.cost} ⭐)` : `🔒 ${st.cost} ⭐`}</span>
       `;
       tile.addEventListener("click", () => {
         if (!unlocked) {
           if (!canAfford) {
-            showToast(`Earn ${st.cost - state.stars} more ⭐ to unlock ${st.name}!`);
+            showToast(`Earn ${st.cost - state.stars} more ⭐ to buy ${st.name}!`);
             return;
           }
+          state.stars -= st.cost;
           state.unlockedStickers.push(st.id);
           saveState();
+          renderHeader();
           sfxFanfare();
           launchConfetti(35);
-          showToast(`Sticker unlocked: ${st.emoji} ${st.name}!`);
+          showToast(`Bought sticker ${st.emoji} ${st.name}! (-${st.cost} ⭐)`);
           renderRewards();
         } else {
           sfxCorrect(3);
@@ -1258,14 +1267,15 @@
         <span class="shop-icon">${c.emoji}</span>
         <strong>${escapeHtml(c.name)}</strong>
         <button class="shop-btn${equipped ? " equipped-btn" : ""}" ${!unlocked && !canAfford ? "disabled" : ""}>
-          ${equipped ? "Equipped ✓" : unlocked ? "Choose" : `Unlock (${c.cost} ⭐)`}
+          ${equipped ? "Equipped ✓" : unlocked ? "Choose" : `Buy (${c.cost} ⭐)`}
         </button>
       `;
       card.querySelector(".shop-btn").addEventListener("click", () => {
         if (!unlocked) {
           if (state.stars < c.cost) return;
+          state.stars -= c.cost;
           state.unlockedCompanions.push(c.id);
-          showToast(`Unlocked ${c.name}!`);
+          showToast(`Unlocked ${c.name}! (-${c.cost} ⭐)`);
           sfxFanfare();
         }
         state.companion = c.id;
@@ -1289,14 +1299,15 @@
         <span class="shop-icon">${t.emoji}</span>
         <strong>${escapeHtml(t.name)}</strong>
         <button class="shop-btn${equipped ? " equipped-btn" : ""}" ${!unlocked && !canAfford ? "disabled" : ""}>
-          ${equipped ? "Equipped ✓" : unlocked ? "Wear Title" : `Unlock (${t.cost} ⭐)`}
+          ${equipped ? "Equipped ✓" : unlocked ? "Wear Title" : `Buy (${t.cost} ⭐)`}
         </button>
       `;
       card.querySelector(".shop-btn").addEventListener("click", () => {
         if (!unlocked) {
           if (state.stars < t.cost) return;
+          state.stars -= t.cost;
           state.unlockedTitles.push(t.id);
-          showToast(`Unlocked title: ${t.name}!`);
+          showToast(`Unlocked title: ${t.name}! (-${t.cost} ⭐)`);
           sfxFanfare();
         }
         state.title = t.id;
@@ -1321,7 +1332,7 @@
         <strong>${escapeHtml(ef.name)}</strong>
         <div class="shop-actions-row">
           <button class="shop-btn${equipped ? " equipped-btn" : ""}" ${!unlocked && !canAfford ? "disabled" : ""}>
-            ${equipped ? "Active ✓" : unlocked ? "Use Effect" : `Unlock (${ef.cost} ⭐)`}
+            ${equipped ? "Active ✓" : unlocked ? "Use Effect" : `Buy (${ef.cost} ⭐)`}
           </button>
           <button class="preview-btn" type="button">Preview</button>
         </div>
@@ -1329,12 +1340,14 @@
       card.querySelector(".shop-btn").addEventListener("click", () => {
         if (!unlocked) {
           if (state.stars < ef.cost) return;
+          state.stars -= ef.cost;
           state.unlockedEffects.push(ef.id);
-          showToast(`Unlocked ${ef.name}!`);
+          showToast(`Unlocked ${ef.name}! (-${ef.cost} ⭐)`);
           sfxFanfare();
         }
         state.effect = ef.id;
         saveState();
+        renderHeader();
         launchConfetti(50, ef.id);
         renderRewards();
       });
@@ -1357,14 +1370,15 @@
         <span class="shop-icon">${t.emoji}</span>
         <strong>${escapeHtml(t.name)}</strong>
         <button class="shop-btn${equipped ? " equipped-btn" : ""}" ${!unlocked && !canAfford ? "disabled" : ""}>
-          ${equipped ? "Active ✓" : unlocked ? "Use Theme" : `Unlock (${t.cost} ⭐)`}
+          ${equipped ? "Active ✓" : unlocked ? "Use Theme" : `Buy (${t.cost} ⭐)`}
         </button>
       `;
       card.querySelector(".shop-btn").addEventListener("click", () => {
         if (!unlocked) {
           if (state.stars < t.cost) return;
+          state.stars -= t.cost;
           state.unlockedThemes.push(t.id);
-          showToast(`Unlocked ${t.name} theme!`);
+          showToast(`Unlocked ${t.name} theme! (-${t.cost} ⭐)`);
           sfxFanfare();
         }
         state.theme = t.id;
