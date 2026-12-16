@@ -47,7 +47,7 @@ window.WW_GRADES[4] = [
         word: "ease",
         pos: "noun / verb",
         def: "Freedom from difficulty or hard effort; to make less painful or hard.",
-        blank: "The experienced gymnast flipped across the mat with effortless ___.",
+        blank: "The experienced gymnast flipped across the mat with remarkable ___.",
         right: "A cup of warm ginger tea helped ease my sore throat.",
         silly: "The elephant wore a striped ease on its left ear to stay warm.",
         sillyWhy: "Ease means comfort or making something easier, not a piece of clothing for an ear!"
@@ -77,7 +77,7 @@ window.WW_GRADES[4] = [
         pos: "verb / adjective",
         def: "To become very skilled at something; main or chief.",
         blank: "It took Leo two whole summers to ___ riding a unicycle.",
-        right: "After months of practice, Elena finally learned to master the tricky violin solo.",
+        right: "After months of practice, Elena finally managed to master the tricky violin solo.",
         silly: "The squirrel decided to master a walnut by painting it bright purple.",
         sillyWhy: "Master means to become skilled at or control, not to paint a nut purple!"
       },
@@ -222,7 +222,7 @@ window.WW_GRADES[4] = [
         word: "grove",
         pos: "noun",
         def: "A small group of trees growing close together.",
-        blank: "We walked through a shady ___ of orange trees smelling of blossoms.",
+        blank: "We walked through a shady ___ of blooming orange trees.",
         right: "The picnic tables were set up inside a peaceful grove of tall pines.",
         silly: "I tuned my electric grove and played a rock song.",
         sillyWhy: "A grove is a small cluster of trees, not a musical instrument!"
@@ -233,7 +233,7 @@ window.WW_GRADES[4] = [
         def: "A large branch of a tree.",
         def2: "An arm, leg, or wing of a person or animal.",
         blank: "The owl perched quietly on the highest ___ of the oak tree.",
-        blank2: "After spraining his ankle, the doctor told him to rest his injured ___.",
+        blank2: "After Leo sprained his ankle, the doctor told him to rest his injured ___.",
         right: "We tied our rope swing to a thick, sturdy limb in the backyard.",
         silly: "She poured cold lemonade into a glass limb and added ice.",
         sillyWhy: "A limb is a tree branch or an arm or leg, not a drinking cup!"
@@ -421,8 +421,8 @@ window.WW_GRADES[4] = [
         def: "To make smaller in size, amount, or number.",
         blank: "Using reusable water bottles helps ___ plastic waste.",
         right: "The store decided to reduce the price of winter coats in April.",
-        silly: "We inflated the giant balloon to reduce it ten times bigger.",
-        sillyWhy: "Reduce means to make smaller, not bigger!"
+        silly: "We pumped extra air into the giant balloon to reduce its size.",
+        sillyWhy: "Reduce means to make smaller, not bigger by pumping in air!"
       },
       {
         word: "severe",
@@ -483,7 +483,7 @@ window.WW_GRADES[4] = [
         pos: "verb",
         def: "To love, value deeply, and take great care of.",
         blank: "I will always ___ the handmade quilt my grandmother sewed for me.",
-        right: "Our family likes to cherish old photo albums from our beach vacations.",
+        right: "Our family will always cherish the old photo albums from our beach vacations.",
         silly: "I threw my smelly old trash in the bin because I cherish garbage so much.",
         sillyWhy: "Cherish means to treasure and care for deeply, not to throw away like trash!"
       },
@@ -496,7 +496,7 @@ window.WW_GRADES[4] = [
         blank2: "Metal pipes can ___ slightly when the winter air gets freezing cold.",
         right: "Before adopting the puppy, we signed a contract to take good care of it.",
         silly: "My brother rode his shiny red contract to the skateboard park.",
-        sillyWhy: "A contract is a formal agreement or shrinking action, not a scooter or bike!"
+        sillyWhy: "A contract is a formal agreement (or means to shrink), not a scooter or bike!"
       },
       {
         word: "eager",
@@ -669,7 +669,7 @@ window.WW_GRADES[4] = [
         pos: "verb",
         def: "To keep going and not give up, even when something is hard.",
         blank: "If you ___ with your violin lessons, tricky songs will soon feel easy.",
-        right: "The light drizzle continued to persist all morning long.",
+        right: "Even when the puzzle got tough, Maya chose to persist until she finished it.",
         silly: "I folded my clean persist neatly and put it in the dresser drawer.",
         sillyWhy: "Persist is a verb meaning to keep going, not a piece of laundry!"
       },
@@ -1172,7 +1172,7 @@ window.WW_GRADES[4] = [
         def: "Having plenty of open room and space inside.",
         blank: "Our new gymnasium is so ___ that two basketball games can run at once.",
         right: "The elephants enjoyed their spacious new habitat at the wildlife park.",
-        silly: "The tiny shoebox was super spacious enough to park three school buses inside!",
+        silly: "The tiny shoebox was spacious enough to park three school buses inside!",
         sillyWhy: "Spacious means roomy and big, and three buses definitely can't fit in a shoebox!"
       },
       {
@@ -1180,7 +1180,7 @@ window.WW_GRADES[4] = [
         pos: "noun / verb",
         def: "The outside top layer of something.",
         def2: "To rise up to the top of a body of water.",
-        blank: "Moon astronauts left footprints in the dusty ___ of the moon.",
+        blank: "The Apollo astronauts left footprints in the dusty ___ of the moon.",
         blank2: "We cheered when the playful whale began to ___ right next to our boat.",
         right: "Check that the table surface is clean before rolling out pizza dough.",
         silly: "I put my cold sandwich inside my zippered surface for lunch.",
@@ -1206,7 +1206,7 @@ window.WW_GRADES[4] = [
         word: "astonish",
         pos: "verb",
         def: "To surprise or amaze someone very much.",
-        blank: "The sudden discovery of gold nuggets did not fail to ___ the town.",
+        blank: "The sudden discovery of gold nuggets was sure to ___ the quiet town.",
         right: "It will astonish my dad when he sees that I cleaned my room without being asked!",
         silly: "I used a big purple astonish to brush my golden retriever's fur.",
         sillyWhy: "Astonish means to amaze, not a pet hairbrush!"
@@ -1331,7 +1331,7 @@ window.WW_GRADES[4] = [
         word: "tramp",
         pos: "verb / noun",
         def: "To walk with heavy, noisy footsteps.",
-        blank: "Please take off your muddy boots so you don't ___ dirt across the rug.",
+        blank: "Please take off your muddy boots so you don't ___ across the clean rug.",
         right: "We heard the hikers tramp noisily along the gravel trail.",
         silly: "I mailed my postcard after sticking a colorful tramp in the corner.",
         sillyWhy: "A postage sticker is a stamp; tramp means to walk heavily!"
@@ -1417,7 +1417,7 @@ window.WW_GRADES[4] = [
         def2: "To want or wish for something very much.",
         blank: "Her greatest ___ was to learn how to sail across the bay.",
         blank2: "Do you ___ an extra scoop of strawberry ice cream on your cone?",
-        right: "Do you desire another scoop of mint chocolate chip ice cream?",
+        right: "If you desire a quieter spot to read, try the cozy corner by the window.",
         silly: "I tied a shiny red desire around the birthday cake box.",
         sillyWhy: "Desire means a strong wish or wanting something, not a box ribbon!"
       },
@@ -1480,7 +1480,7 @@ window.WW_GRADES[4] = [
         pos: "noun",
         def: "A physical sign that someone has an illness or health problem.",
         blank: "A scratchy throat is often the very first ___ of a common cold.",
-        right: "The doctor asked if I had any other symptom besides a mild fever.",
+        right: "A runny nose is another common symptom of seasonal allergies.",
         silly: "I packed a crunchy granola symptom for our afternoon hike.",
         sillyWhy: "A symptom is a sign of illness, not a hiking snack!"
       }
@@ -1497,7 +1497,7 @@ window.WW_GRADES[4] = [
         def: "Happening once every single year.",
         def2: "A plant that grows, blooms, and dies all within one year.",
         blank: "Our town's ___ pancake breakfast takes place every first Saturday in April.",
-        blank2: "Marigolds are a bright orange ___ that gardeners replant each spring.",
+        blank2: "A marigold is a bright orange ___ that gardeners replant each spring.",
         right: "Everyone looks forward to the annual Fourth of July fireworks show.",
         silly: "I brushed my teeth with minty annual before bed.",
         sillyWhy: "Annual means happening once a year, not toothpaste!"
@@ -1740,7 +1740,7 @@ window.WW_GRADES[4] = [
         def2: "To find and get back something that was lost or stolen.",
         blank: "With plenty of rest and soup, you should ___ from your cold in a few days.",
         blank2: "Divers worked all afternoon to ___ the sunken treasure chest from the reef.",
-        right: "Divers worked all afternoon to recover the dropped camera from the lake.",
+        right: "After resting for a week, our dog began to recover from his sprained paw.",
         silly: "I opened the hard cardboard recover of my favorite picture book.",
         sillyWhy: "A book's outside is a cover; recover means to heal or get something back!"
       },
@@ -1769,7 +1769,7 @@ window.WW_GRADES[4] = [
         def2: "Not joined together; kept individual and apart.",
         blank: "Please ___ the white laundry from the bright red socks before washing.",
         blank2: "The twins asked for two ___ cakes so each could pick a different flavor.",
-        right: "My twin brothers asked for separate birthday cakes this year.",
+        right: "We keep our muddy hiking boots in a separate bin by the back door.",
         silly: "I poured steaming tomato soup into a deep separate.",
         sillyWhy: "Separate means to divide or keep apart, not a soup bowl!"
       },
@@ -1955,7 +1955,7 @@ window.WW_GRADES[4] = [
         def2: "To have or own something impressive worth being proud of.",
         blank: "Nobody likes to play games with someone who likes to ___ after every win.",
         blank2: "Our state parks ___ some of the tallest waterfalls in the country.",
-        right: "Our little town can honestly boast having the best apple cider in the state.",
+        right: "Our little town can honestly boast of having the best apple cider in the state.",
         silly: "I spread strawberry jam on two warm slices of wheat boast.",
         sillyWhy: "Warm browned bread is toast; boast means to brag!"
       },
@@ -2141,7 +2141,7 @@ window.WW_GRADES[4] = [
         def2: "To compare two things in order to show how they are different.",
         blank: "The snowy white head of a bald eagle stands out in sharp ___ to its dark brown wings.",
         blank2: "In our science report, we will ___ how frogs and desert lizards survive.",
-        right: "In science class, we will contrast how frogs and lizards grow.",
+        right: "The bright red cardinal stood out in sharp contrast against the white snow.",
         silly: "I tied a shiny contrast around my wrist to tell time.",
         sillyWhy: "Contrast means a noticeable difference or comparing differences, not a watch!"
       },
@@ -2266,9 +2266,9 @@ window.WW_GRADES[4] = [
         word: "content",
         pos: "adjective / noun",
         def: "Happy, peaceful, and satisfied with what you have.",
-        def2: "All the things contained inside a box, book, or container (usually 'contents').",
+        def2: "The amount of something inside, or the things held inside a box or book.",
         blank: "After a warm meal and a belly rub, the sleepy puppy looked completely ___.",
-        blank2: "We shook the wrapped birthday box gently to guess its secret ___.",
+        blank2: "The nutrition label on the cereal box shows its sugar ___.",
         right: "I was content to spend the rainy afternoon sketching dragons in my notebook.",
         silly: "We pitched our colorful camping content beside the mountain lake.",
         sillyWhy: "A camping shelter is a tent; content means satisfied or what is inside!"
@@ -2355,7 +2355,7 @@ window.WW_GRADES[4] = [
         def: "Strong, sturdy, and solidly built; brave and determined.",
         blank: "We leaned a ___ wooden ladder against the tree to reach the top apples.",
         right: "A stout walking stick helped the hiker cross the rocky stream safely.",
-        silly: "The flimsy paper straw was super stout enough to hold up a brick bridge!",
+        silly: "The flimsy paper straw was stout enough to hold up a brick bridge!",
         sillyWhy: "Stout means thick and strong, not flimsy paper!"
       },
       {
@@ -2563,9 +2563,9 @@ window.WW_GRADES[4] = [
         pos: "noun / adjective",
         def: "The main city where a state or country's government is located.",
         def2: "An uppercase letter, or money used to start a business.",
-        blank: "Beijing is the busy ___ of China, and Washington, D.C. is the ___ of the U.S.",
+        blank: "Washington, D.C. is the busy ___ of the United States.",
         blank2: "Always begin the first word of every sentence with a ___ letter.",
-        right: "Fourth graders memorize all fifty state capitals during geography unit.",
+        right: "Fourth graders memorize all fifty state capitals during our geography unit.",
         silly: "I wore my favorite baseball capital backward to keep the sun off my neck.",
         sillyWhy: "A hat is a cap; capital means a government city, uppercase letter, or funds!"
       },
@@ -2890,7 +2890,7 @@ window.WW_GRADES[4] = [
         def2: "A position of leadership or control of a group.",
         blank: "The steady captain stood at the ___ and steered the ship through the fog.",
         blank2: "With Coach Kim at the ___, our robotics team won the regional trophy.",
-        right: "With Ms. Rivera at the helm of the robotics club, our team won state finals.",
+        right: "The young sailor stood proudly at the helm as the sailboat glided across the bay.",
         silly: "We sat beneath the shady green branches of a tall American helm.",
         sillyWhy: "The tall shade tree is an elm; a helm is a ship's steering wheel!"
       },
@@ -2936,8 +2936,8 @@ window.WW_GRADES[4] = [
         def: "To poke or pass sharply right through something.",
         blank: "The bright beam of our flashlight managed to ___ the pitch-black cave.",
         right: "Use a fork to pierce tiny holes in the potato skin before baking it.",
-        silly: "The fierce lion gave a gentle, pierce purr while napping in the flowers.",
-        sillyWhy: "Pierce means to poke or cut sharply through, not a gentle nap!"
+        silly: "I used a soft marshmallow to pierce the solid steel vault door.",
+        sillyWhy: "Pierce means to poke sharply through something, and a soft marshmallow can't poke through steel!"
       },
       {
         word: "quiver",

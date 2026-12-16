@@ -54,7 +54,7 @@ window.WW_GRADES[3].push(
         pos: "verb",
         def: "To take hold of tightly with the hands.",
         def2: "To understand something clearly.",
-        blank: "Hold on! ___ the monkey bars tightly so you don't slip.",
+        blank: "Hold on and ___ the monkey bars tightly so you don't slip!",
         blank2: "After the teacher drew a picture, Leo was able to ___ the math problem.",
         right: "The baby tried to grasp my finger with her tiny hand.",
         silly: "To grasp the ball, Sam let go of it and watched it roll away.",
@@ -430,7 +430,7 @@ window.WW_GRADES[3].push(
         def2: "The icy region around the North Pole (noun).",
         blank: "Polar bears have thick fur to stay warm in the ___ wind.",
         blank2: "Explorers bundled up in heavy parkas before sailing to the ___.",
-        right: "An arctic blast of cold air brought snow to our town.",
+        right: "An Arctic blast of cold air brought snow to our town.",
         silly: "We wore shorts and drank iced lemonade because the beach weather was so Arctic.",
         sillyWhy: "Arctic means freezing cold, not warm sunny beach weather!"
       },
@@ -451,7 +451,7 @@ window.WW_GRADES[3].push(
         def: "To choose someone by voting.",
         def2: "To make a choice or decide to do something.",
         blank: "Our class will ___ a new student council representative on Friday.",
-        blank2: "Because it started raining, we ___ to play board games indoors.",
+        blank2: "Whenever it rains during recess, we ___ to play board games indoors.",
         right: "Voters elect a president every four years.",
         silly: "The dice rolled by accident to elect what color the sky would be.",
         sillyWhy: "Elect means to choose on purpose (especially by voting), not random dice deciding the sky!"
@@ -738,7 +738,7 @@ window.WW_GRADES[3].push(
         def: "To disappear suddenly from sight.",
         blank: "With a wave of her wand, the magician made the red scarf ___ into thin air!",
         right: "The morning fog began to vanish as soon as the warm sun came out.",
-        silly: "The bright neon elephant stood right in front of us the whole time and didn't vanish at all—Wait, it stayed completely visible, so it vanished!",
+        silly: "The giant bright-pink elephant stood right in front of us the whole time, proving it knew how to vanish!",
         sillyWhy: "Vanish means to disappear completely—if you can still see it right in front of you, it didn't vanish!"
       }
     ]
@@ -960,7 +960,7 @@ window.WW_GRADES[3].push(
         word: "cable",
         pos: "noun",
         def: "A thick, strong rope made of twisted metal wires.",
-        blank: "Giant steel ___ holds up the roadway of the Golden Gate Bridge.",
+        blank: "A thick steel ___ helps hold up the roadway of the Golden Gate Bridge.",
         right: "The elevator is lifted smoothly by a heavy metal cable.",
         silly: "We tied the giant suspension bridge together with a thin piece of cooked spaghetti cable.",
         sillyWhy: "A cable is a super strong wire rope—cooked spaghetti would snap right away!"
@@ -1202,7 +1202,7 @@ window.WW_GRADES[3].push(
         pos: "noun",
         def: "The tiny building block that makes up all living plants and animals.",
         def2: "A small room in a prison, or a tiny compartment like in a honeycomb.",
-        blank: "Through the microscope, we could see each tiny green ___ of the onion skin.",
+        blank: "Through the microscope, we could see each tiny green ___ of the plant leaf.",
         blank2: "Worker bees store golden honey inside every six-sided ___ of the honeycomb.",
         right: "Your body is made of trillions of living cells working together.",
         silly: "We parked two giant school buses inside a single microscopic plant cell.",
@@ -1469,8 +1469,8 @@ window.WW_GRADES[3].push(
         def: "One particular form or retelling of a story, song, or object.",
         blank: "We read a funny ___ of Cinderella told from the fairy godmother's point of view.",
         right: "The new version of the board game comes with extra challenge cards.",
-        silly: "There is only one way to spell 'cat,' so I invented forty different versions of the letter C.",
-        sillyWhy: "A version is a retelling or different edition of a story or thing—not forty ways to spell 'cat'!"
+        silly: "The two identical photocopies were completely different versions because they matched word for word.",
+        sillyWhy: "Different versions of a story or thing have changes—if two copies are completely identical, they are the exact same version!"
       }
     ]
   },
@@ -1506,7 +1506,7 @@ window.WW_GRADES[3].push(
         blank: "In this card game, you draw one card and ___ one card you don't want.",
         right: "Please discard your empty juice box in the recycling bin.",
         silly: "I loved my brand-new birthday bicycle so much that I decided to discard it in the trash.",
-        sillyWhy: "Discard means to throw away something you don't want—not treasure your brand-new bike!"
+        sillyWhy: "Discard means to throw away something you no longer want—not toss out a brand-new bike you love!"
       },
       {
         word: "dome",

@@ -28,7 +28,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "clasp",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To grasp or hold tightly with the hands or arms.",
         def2: "A small metal fastener that holds parts of jewelry, a bag, or clothing together.",
         blank: "The nervous hiker had to ___ the handrail tightly while crossing the swinging bridge.",
@@ -75,7 +75,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "exhibit",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To show or display something in public.",
         def2: "A collection of objects or artworks put on public display.",
         blank: "The art museum will ___ paintings by local students throughout the month of May.",
@@ -86,7 +86,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "ferry",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A boat that carries passengers, cars, or goods back and forth across a body of water.",
         def2: "To transport people or things back and forth regularly.",
         blank: "We rode the ___ across New York Harbor to visit the Statue of Liberty.",
@@ -256,12 +256,12 @@ window.WW_GRADES[6] = [
         def: "Highest in rank, authority, power, or quality.",
         blank: "The ___ Court is the highest court in the United States.",
         right: "Making it to the summit of Mount Everest requires supreme determination.",
-        silly: "The soggy, burnt toast was a supreme example of the world's worst breakfast.",
-        sillyWhy: "Supreme means the very highest in rank or excellence, not a ruined piece of toast."
+        silly: "The soggy, burnt toast was a supreme gourmet breakfast fit for a king.",
+        sillyWhy: "Supreme means the very highest in quality or excellence, not soggy, burnt toast!"
       },
       {
         word: "triumph",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A great victory, success, or achievement.",
         def2: "To win a victory or succeed over a challenge.",
         blank: "Winning the state robotics championship was a huge ___ for our tiny school.",
@@ -329,7 +329,7 @@ window.WW_GRADES[6] = [
         def2: "Easy to notice, hear, see, or recognize clearly.",
         blank: "Each twin has a ___ personality even though they look identical.",
         blank2: "There was a ___ smell of freshly baked cinnamon bread drifting from the kitchen.",
-        right: "There was a distinct smell of cinnamon coming from the bakery.",
+        right: "We heard a distinct tapping sound coming from the attic window.",
         silly: "All the gray rocks looked so identical in the fog that every single one was super distinct.",
         sillyWhy: "If things blend together and look identical, they are not distinct!"
       },
@@ -472,7 +472,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "buffet",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To strike, push, or knock about repeatedly, as strong winds or waves do.",
         def2: "A meal where guests serve themselves from a table of many dishes.",
         blank: "Fierce gusts began to ___ the little sailboat as the storm rolled in.",
@@ -530,7 +530,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "moor",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To tie up or secure a boat or ship in place with ropes or anchors.",
         def2: "A wide, open area of wild, grassy, or marshy land.",
         blank: "The captain looked for a calm cove where we could ___ the sailboat overnight.",
@@ -647,7 +647,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "eclipse",
-        pos: "noun",
+        pos: "noun / verb",
         def: "The blocking of light from one heavenly body, such as the sun or moon, by another.",
         def2: "To outshine, surpass, or become more important than someone or something else.",
         blank: "We wore special dark glasses to watch the solar ___ turn afternoon into twilight.",
@@ -694,7 +694,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "shroud",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A cloth used to wrap a body for burial, or something that covers and hides from view.",
         def2: "To cover, wrap, or conceal something completely.",
         blank: "A thick ___ of morning mist hid the mountain valley from sight.",
@@ -782,7 +782,7 @@ window.WW_GRADES[6] = [
         pos: "verb",
         def: "To mix into a liquid until no solid pieces remain.",
         def2: "To bring an organization, partnership, or agreement to an official end.",
-        blank: "Stir the lemonade until every spoonful of sugar can completely ___.",
+        blank: "Stir the lemonade well so the sugar will completely ___.",
         blank2: "After the school year ended, the students voted to ___ the temporary committee.",
         right: "Warm water helps bath salts dissolve much faster than cold water.",
         silly: "I dropped a solid marble into my juice glass and waited ten seconds for it to dissolve.",
@@ -819,7 +819,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "function",
-        pos: "noun",
+        pos: "noun / verb",
         def: "The main purpose, job, or role that a person or thing is meant to perform.",
         def2: "To work, operate, or perform properly.",
         blank: "The primary ___ of the heart is to pump blood throughout the body.",
@@ -984,7 +984,7 @@ window.WW_GRADES[6] = [
         word: "originate",
         pos: "verb",
         def: "To begin, start, or come into being.",
-        blank: "The game of basketball began to ___ in Springfield, Massachusetts, in 1891.",
+        blank: "Did the game of basketball really ___ in Springfield, Massachusetts, in 1891?",
         right: "Many English words originate from ancient Greek and Latin roots.",
         silly: "The parade will originate at the very end of the route after everyone has already gone home.",
         sillyWhy: "Originate means to start or begin, not happen after everything is over!"
@@ -1000,7 +1000,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "select",
-        pos: "verb",
+        pos: "verb / adj.",
         def: "To choose carefully from a group of options.",
         def2: "Of special high quality; chosen for excellence.",
         blank: "Each student may ___ two books from the library cart for silent reading.",
@@ -1076,7 +1076,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "captive",
-        pos: "noun",
+        pos: "noun / adj.",
         def: "A person or animal held prisoner and not allowed to leave.",
         def2: "Held under control or kept from escaping.",
         blank: "The knight rescued the ___ from the locked tower at midnight.",
@@ -1150,7 +1150,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "peer",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A person of the same age, grade, rank, or ability as another.",
         def2: "To look closely and carefully at something hard to see.",
         blank: "Reading your draft aloud to a ___ can help you spot awkward sentences.",
@@ -1316,7 +1316,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "substitute",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A person or thing that takes the place of another.",
         def2: "To put one person or thing in place of another.",
         blank: "When Ms. Chen caught a cold, a friendly ___ taught our math class.",
@@ -1374,7 +1374,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "brief",
-        pos: "adj.",
+        pos: "adj. / verb",
         def: "Short in time or length; not lasting long.",
         def2: "To give someone a quick summary of important facts or instructions.",
         blank: "We made a ___ five-minute stop for gas before getting back on the highway.",
@@ -1396,7 +1396,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "budget",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A careful plan for how to earn, save, and spend money over a period of time.",
         def2: "To plan the careful use of money, time, or supplies.",
         blank: "Our class made a ___ so we wouldn't spend more than $100 on party decorations.",
@@ -1425,7 +1425,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "effect",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A change or result caused by an action or event.",
         def2: "To bring about or cause something to happen.",
         blank: "Getting enough sleep has a positive ___ on your mood and focus.",
@@ -1463,7 +1463,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "gripe",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To complain in an annoyed or grumbling way.",
         def2: "A complaint or something that annoys you.",
         blank: "Instead of sitting around to ___ about the rainy weather, let's play a board game.",
@@ -1517,7 +1517,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "appropriate",
-        pos: "adj.",
+        pos: "adj. / verb",
         def: "Right, proper, or suitable for a particular situation or purpose.",
         def2: "To set aside money or resources for a specific official purpose.",
         blank: "Flip-flops are not ___ footwear for hiking up a rocky mountain trail.",
@@ -1620,7 +1620,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "sneer",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To smile or speak with scorn and disrespect, looking down on someone.",
         def2: "A scornful, mocking smile or remark.",
         blank: "It is rude to ___ at a classmate's artwork when they worked hard on it.",
@@ -1685,7 +1685,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "blunder",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A clumsy, careless, or foolish mistake.",
         def2: "To make a foolish mistake or move clumsily without looking.",
         blank: "Forgetting to save my essay before the computer restarted was a painful ___.",
@@ -1714,7 +1714,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "haul",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To pull, drag, or carry something heavy with effort.",
         def2: "The total amount of something caught, collected, or won at one time.",
         blank: "It took four friends to ___ the heavy canoe up the muddy riverbank.",
@@ -1747,8 +1747,8 @@ window.WW_GRADES[6] = [
         def: "To mock, laugh at, or dismiss an idea as silly or impossible.",
         blank: "Early critics used to ___ at the Wright brothers' dream of building a flying machine.",
         right: "Don't scoff at her backyard invention—it might win first prize at the science fair!",
-        silly: "To scoff at my grandma's warm scarf, I wrapped it around my neck to stay cozy in the snow.",
-        sillyWhy: "That's a 'scarf,' not 'scoff'! Scoff means to mock or make fun of something."
+        silly: "Before going out in the snow, I wrapped a warm wool scoff around my neck.",
+        sillyWhy: "That's a 'scarf,' not a 'scoff'! Scoff is a verb meaning to mock or make fun of something."
       },
       {
         word: "sentinel",
@@ -1756,8 +1756,8 @@ window.WW_GRADES[6] = [
         def: "A guard or lookout stationed to watch for danger.",
         blank: "A lone ___ stood atop the stone watchtower scanning the horizon for ships.",
         right: "One meerkat always acts as a sentinel while the rest of the group hunts for food.",
-        silly: "The sleepy sentinel curled up under a blanket and snored loudly with the castle gates wide open.",
-        sillyWhy: "A sentinel's job is to stay alert and watch for danger, not snore with the gates open!"
+        silly: "To make sure nobody guarded the treasure vault, the king posted twelve alert sentinels at the door.",
+        sillyWhy: "Sentinels are guards stationed to watch for danger—posting twelve of them is the opposite of leaving the vault unguarded!"
       },
       {
         word: "siege",
@@ -1833,7 +1833,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "fatigue",
-        pos: "noun",
+        pos: "noun / verb",
         def: "Extreme tiredness caused by hard physical or mental work.",
         def2: "To make someone very tired or worn out.",
         blank: "After hiking twelve miles uphill, sheer ___ made my legs feel like lead.",
@@ -1853,7 +1853,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "glare",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A very strong, harsh, dazzling light that makes it hard to see.",
         def2: "To stare fiercely or angrily at someone.",
         blank: "Polarized sunglasses reduce the blinding ___ bouncing off the snow.",
@@ -1931,7 +1931,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "transport",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To carry or move people or goods from one place to another.",
         def2: "A vehicle or system used to move passengers or cargo.",
         blank: "Freight trains ___ grain, lumber, and cars across the entire continent.",
@@ -1967,7 +1967,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "consent",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To agree to something or give permission.",
         def2: "Permission or official agreement.",
         blank: "Both parents must sign the form to ___ to their child going on the overnight trip.",
@@ -1996,7 +1996,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "esteem",
-        pos: "noun",
+        pos: "noun / verb",
         def: "High respect, admiration, and favorable regard for someone.",
         def2: "To respect or think very highly of someone.",
         blank: "Our community holds veteran paramedics in the highest ___.",
@@ -2034,7 +2034,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "intrigue",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To fascinate or spark someone's strong curiosity.",
         def2: "A secret plot, scheme, or clever behind-the-scenes plan.",
         blank: "Unexplained ancient maps never fail to ___ historians and adventurers alike.",
@@ -2045,7 +2045,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "marvel",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A wonderful, astonishing, or miraculous thing or achievement.",
         def2: "To be filled with wonder and amazement at something.",
         blank: "The Golden Gate Bridge is considered a modern ___ of engineering.",
@@ -2182,7 +2182,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "fuse",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To melt and join two or more things together into a single solid piece.",
         def2: "A safety device in an electrical circuit, or a cord used to light a firework.",
         blank: "Intense heat inside stars can ___ hydrogen atoms together, releasing enormous energy.",
@@ -2211,7 +2211,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "scale",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A device for weighing things, or a series of marks or steps used for measuring.",
         def2: "To climb up a steep wall, cliff, or mountain.",
         blank: "The map uses a ___ where one inch equals fifty miles.",
@@ -2231,11 +2231,11 @@ window.WW_GRADES[6] = [
       },
       {
         word: "trace",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A very small amount, mark, or sign left behind by something.",
         def2: "To copy a drawing by following its lines through thin paper, or to follow a trail.",
         blank: "The hikers vanished into the snowstorm without leaving a single ___ behind.",
-        blank2: "Use tracing paper to ___ the outline of South America for your geography poster.",
+        blank2: "Use thin see-through paper to ___ the outline of South America for your geography poster.",
         right: "Scientists found traces of ancient ocean salt high in the desert mountains.",
         silly: "After the elephant stomped through the mud and knocked down three fences, there wasn't a trace of it.",
         sillyWhy: "Giant muddy footprints and broken fences are huge signs—not 'without a trace'!"
@@ -2278,7 +2278,7 @@ window.WW_GRADES[6] = [
         word: "collide",
         pos: "verb",
         def: "To crash or strike violently together while moving.",
-        blank: "Two shopping carts almost managed to ___ around the blind corner in the cereal aisle.",
+        blank: "Two shopping carts were about to ___ around the blind corner in the cereal aisle.",
         right: "The ocean liner collided with a massive iceberg in the icy North Atlantic.",
         silly: "The two airplanes stayed ten miles apart in opposite skies so they could collide nicely.",
         sillyWhy: "Colliding means crashing directly into each other, not staying miles apart!"
@@ -2321,7 +2321,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "loom",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To appear suddenly as a huge, shadowy, or threatening shape; to seem close ahead.",
         def2: "A frame or machine used for weaving thread or yarn into cloth.",
         blank: "Out of the freezing mist, a jagged iceberg began to ___ directly in front of the ship.",
@@ -2332,7 +2332,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "lull",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To calm, soothe, or gently put to sleep.",
         def2: "A brief period of quiet or calm during a storm or busy activity.",
         blank: "The rhythmic sound of ocean waves helped ___ the tired campers to sleep.",
@@ -2379,7 +2379,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "stern",
-        pos: "adj.",
+        pos: "adj. / noun",
         def: "Strict, serious, and firm; showing no nonsense.",
         def2: "The rear or back end of a ship or boat.",
         blank: "The referee gave a ___ warning to the player who tripped his opponent.",
@@ -2391,7 +2391,7 @@ window.WW_GRADES[6] = [
       {
         word: "treacherous",
         pos: "adj.",
-        def: "Hidden with danger; unsafe and likely to betray or harm someone.",
+        def: "Full of hidden danger; unsafe, or likely to betray someone's trust.",
         blank: "Black ice turned the steep neighborhood hill into a ___ skating rink for cars.",
         right: "In the adventure story, a treacherous guide led the explorers straight into a trap.",
         silly: "Walking across a flat, dry, well-lit living room rug in grippy socks is dangerously treacherous.",
@@ -2410,7 +2410,7 @@ window.WW_GRADES[6] = [
         def: "To slowly eat away or destroy metal or stone through chemical action like rust or acid.",
         blank: "Salty ocean water can quickly ___ unprotected iron hulls and chains.",
         right: "Old batteries left inside a flashlight may leak and corrode the metal contacts.",
-        silly: "Spraying saltwater on my rusty bike chain every day keeps it from trying to corrode.",
+        silly: "Spraying saltwater on my bike chain every day is the best way to keep it from corroding.",
         sillyWhy: "Saltwater actually speeds up rust and corrosion—it doesn't prevent it!"
       },
       {
@@ -2433,7 +2433,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "exploit",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A bold, daring, or heroic adventure or achievement.",
         def2: "To make full use of something, or to take unfair advantage of someone.",
         blank: "Grandpa loved telling stories about his youthful ___ of sailing solo across Lake Superior.",
@@ -2453,7 +2453,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "miniature",
-        pos: "adj.",
+        pos: "adj. / noun",
         def: "Made on a very small scale; tiny compared to the normal size.",
         def2: "A very small copy or model of something much larger.",
         blank: "My uncle collects ___ model trains that fit inside a tiny suitcase.",
@@ -2464,7 +2464,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "mobile",
-        pos: "adj.",
+        pos: "adj. / noun",
         def: "Able to move or be moved easily from one place to another.",
         def2: "A hanging sculpture with balanced parts that spin and sway gently in the air.",
         blank: "The ___ library van visits rural towns every Thursday with shelves of fresh books.",
@@ -2484,7 +2484,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "ooze",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To leak, seep, or flow out very slowly.",
         def2: "Soft, thick, watery mud found at the bottom of a pond, river, or ocean.",
         blank: "Warm melted cheese began to ___ out the sides of my grilled cheese sandwich.",
@@ -2531,7 +2531,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "salvage",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To save goods, ships, or property from ruin, fire, flood, or shipwreck.",
         def2: "Property or items rescued from destruction or wreckage.",
         blank: "Divers managed to ___ silver coins and porcelain dishes from the sunken galleon.",
@@ -2614,7 +2614,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "dissent",
-        pos: "noun",
+        pos: "noun / verb",
         def: "Disagreement with a common opinion, decision, or official rule.",
         def2: "To disagree openly with the majority opinion or decision.",
         blank: "There was strong ___ among the students when the school proposed canceling recess.",
@@ -2681,7 +2681,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "recount",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To tell or describe a story or series of events in detail.",
         def2: "A second count of votes or items to check that the first total was accurate.",
         blank: "Around the campfire, my uncle began to ___ the time a raccoon stole his hiking boots.",
@@ -2708,7 +2708,7 @@ window.WW_GRADES[6] = [
     words: [
       {
         word: "breach",
-        pos: "noun",
+        pos: "noun / verb",
         def: "An opening, gap, or break made in a wall, fence, or defense.",
         def2: "To break through a barrier, or to break a law, promise, or agreement.",
         blank: "Defenders rushed to pile heavy stones into the ___ in the castle wall.",
@@ -2737,7 +2737,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "elaborate",
-        pos: "adj.",
+        pos: "adj. / verb",
         def: "Planned or made with great care and many detailed, intricate parts.",
         def2: "To explain something further by adding more details.",
         blank: "The king's banquet hall featured ___ tapestries woven with gold and crimson thread.",
@@ -2952,7 +2952,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "rash",
-        pos: "adj.",
+        pos: "adj. / noun",
         def: "Acting too hastily without stopping to think carefully about the consequences.",
         def2: "A patch of red, itchy bumps or spots on the skin.",
         blank: "Breaking his promise to the magical piper turned out to be a ___ and foolish decision.",
@@ -2981,7 +2981,7 @@ window.WW_GRADES[6] = [
       },
       {
         word: "swarm",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A large, dense, moving crowd or group, especially of insects or people.",
         def2: "To gather or move together in huge, bustling numbers.",
         blank: "A buzzing ___ of honeybees followed their queen to a hollow maple tree.",

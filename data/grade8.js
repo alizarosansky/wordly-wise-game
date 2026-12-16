@@ -117,12 +117,12 @@ window.WW_GRADES[8] = [
       },
       {
         word: "rebuff",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To reject bluntly or turn away rudely.",
         def2: "A blunt rejection or abrupt refusal (noun).",
         blank: "The stubborn inventor continued to ___ every offer to buy his patent.",
         blank2: "Despite the editor's stinging ___, Elena revised her story and sent it out again.",
-        right: "He tried to offer a friendly handshake, only to rebuff any further questions about the deal.",
+        right: "Although we offered to help with the scenery, the stubborn director chose to rebuff our assistance.",
         silly: "My dog loves to rebuff me by wagging his tail and leaping joyfully into my arms.",
         sillyWhy: "Rebuff means to bluntly reject someone, not to greet them with hugs and tail wags."
       },
@@ -222,7 +222,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "endeavor",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To try earnestly and work hard to achieve a goal.",
         def2: "A serious, determined attempt or undertaking (noun).",
         blank: "Our robotics club will ___ to build a solar-powered rover before the spring fair.",
@@ -242,7 +242,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "grimace",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To twist one's face into an expression of pain, disgust, or discomfort.",
         def2: "A twisted facial expression showing pain or disgust (noun).",
         blank: "Tasting the extra-sour lemon juice made everyone at the table ___.",
@@ -291,7 +291,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "surmise",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To guess or suppose something without having solid proof.",
         def2: "A guess or theory formed from limited clues (noun).",
         blank: "Seeing the wet umbrella by the door, I could ___ that it had started raining.",
@@ -327,7 +327,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "conjecture",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A conclusion or opinion formed from guesswork rather than solid evidence.",
         def2: "To form an opinion or guess without complete proof (verb).",
         blank: "Until scientists examine the fossil closely, any claim about its diet is pure ___.",
@@ -412,7 +412,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "pivot",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A central pin, rod, or point on which something turns.",
         def2: "To turn or swing around on a central point (verb).",
         blank: "A drop of oil on the rusty ___ made the garden gate swing smoothly again.",
@@ -569,7 +569,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "sage",
-        pos: "adjective",
+        pos: "adjective / noun",
         def: "Having great wisdom and sound judgment.",
         def2: "A person respected for wisdom (noun), or a fragrant herb used in cooking.",
         blank: "Grandfather offered ___ advice before I decided which high school classes to take.",
@@ -672,7 +672,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "mutiny",
-        pos: "noun",
+        pos: "noun / verb",
         def: "An open rebellion against authority, especially by sailors against a ship's captain.",
         def2: "To rebel openly against those in command (verb).",
         blank: "After months of spoiled rations, the angry crew plotted a ___ on the open sea.",
@@ -695,7 +695,7 @@ window.WW_GRADES[8] = [
         pos: "noun",
         def: "A rich, plentiful, or overflowing supply of something.",
         blank: "After the spring rains, wildflowers bloomed in glorious ___ across the valley.",
-        right: "The host apologized in profusion when the oven timer failed to buzz.",
+        right: "Roses and lavender grew in profusion along the old stone garden wall.",
         silly: "A single lonely raisin sat in wild profusion at the bottom of the empty cereal box.",
         sillyWhy: "Profusion means an abundant, generous plenty, not one solitary raisin."
       },
@@ -776,7 +776,7 @@ window.WW_GRADES[8] = [
         pos: "verb",
         def: "To bring a person before a court to formally hear and answer criminal charges.",
         blank: "The judge scheduled a morning hearing to ___ the suspect on fraud charges.",
-        right: "Prosecutors must arraign a defendant promptly so they know the exact charges against them.",
+        right: "The court must arraign a defendant promptly so the accused knows the exact charges.",
         silly: "I need to arraign my sock drawer by folding the blue pairs next to the gray ones.",
         sillyWhy: "Arraign means to bring someone before a judge in court, not to arrange laundry."
       },
@@ -874,7 +874,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "shackle",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A metal ring or chain fastened around a wrist or ankle to restrict movement.",
         def2: "To hold back or restrict someone's freedom of action (verb).",
         blank: "The museum displayed a rusted iron ___ recovered from an eighteenth-century shipwreck.",
@@ -924,13 +924,13 @@ window.WW_GRADES[8] = [
         def2: "To lower oneself to do something one considers beneath one's dignity.",
         blank: "Nobody likes a teammate who tries to ___ by explaining simple rules as if others are clueless.",
         blank2: "The famous movie star would rarely ___ to sign autographs in the rain.",
-        right: "True leaders listen respectfully and never condescend to beginners asking questions.",
+        right: "True leaders listen respectfully and never condescend to beginners who ask questions.",
         silly: "Cold water droplets began to condescend on the outside of my icy lemonade glass.",
         sillyWhy: "Condescend means acting superior or stooping down, not water vapor turning to liquid (that's condense)."
       },
       {
         word: "contingent",
-        pos: "adjective",
+        pos: "adjective / noun",
         def: "Conditional; depending on something else happening first.",
         def2: "A group of people representing a larger organization or region (noun).",
         blank: "Our Saturday picnic is ___ on the weather staying dry and sunny.",
@@ -950,7 +950,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "deluge",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A heavy downpour of rain, a flood, or an overwhelming rush of anything.",
         def2: "To flood or overwhelm with a huge amount of something (verb).",
         blank: "After the radio station announced free tickets, a ___ of phone calls jammed the lines.",
@@ -990,7 +990,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "fledgling",
-        pos: "noun",
+        pos: "noun / adjective",
         def: "A young bird just growing flight feathers, or a beginner who lacks experience.",
         def2: "New, young, and still untested (adjective).",
         blank: "We watched a tiny robin ___ hop nervously along the porch railing.",
@@ -1080,7 +1080,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "banter",
-        pos: "noun",
+        pos: "noun / verb",
         def: "Light, playful, teasing conversation exchanged in good humor.",
         def2: "To exchange witty, teasing remarks playfully (verb).",
         blank: "The friendly ___ between the two rival coaches kept the press conference lively.",
@@ -1293,7 +1293,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "query",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A question or request for information.",
         def2: "To ask a question or express doubt about something (verb).",
         blank: "The librarian quickly answered my ___ about where to find historical maps.",
@@ -1316,7 +1316,7 @@ window.WW_GRADES[8] = [
         pos: "noun",
         def: "A basic, essential food or product used regularly by many people.",
         def2: "A thin U-shaped piece of wire used to fasten sheets of paper together.",
-        blank: "Rice, beans, and corn tortillas are a daily ___ in millions of kitchens worldwide.",
+        blank: "Rice is a daily ___ in millions of kitchens worldwide.",
         blank2: "Use a ___ in the top-left corner to keep all four pages of your essay together.",
         right: "A warm fleece jacket is a wardrobe staple for anyone living near the mountains.",
         silly: "We saddled the brown horse inside the wooden staple before riding down the trail.",
@@ -1358,7 +1358,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "advocate",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A person who publicly supports, defends, or pleads for a cause or another person.",
         def2: "To speak or write strongly in favor of an idea or policy (verb).",
         blank: "She became a passionate ___ for planting more shade trees in city neighborhoods.",
@@ -1405,7 +1405,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "elite",
-        pos: "noun",
+        pos: "noun / adjective",
         def: "A select group considered the finest or highest in ability, skill, or status.",
         def2: "Belonging to the very best or most skilled group (adjective).",
         blank: "Only the nation's ___ of young gymnasts qualify for the Olympic trials.",
@@ -1443,7 +1443,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "mute",
-        pos: "adjective",
+        pos: "adjective / verb",
         def: "Silent, speechless, or unable to speak.",
         def2: "To soften, muffle, or turn off a sound (verb).",
         blank: "We stood in ___ amazement as the northern lights rippled across the frozen sky.",
@@ -1549,7 +1549,7 @@ window.WW_GRADES[8] = [
         pos: "verb",
         def: "To carry out, perform, or complete a plan, task, or complex move.",
         def2: "To put a condemned person to death as a legal punishment.",
-        blank: "The figure skater had to ___ a triple axle cleanly to win the gold medal.",
+        blank: "The figure skater had to ___ a triple axel cleanly to win the gold medal.",
         blank2: "In medieval tales, tyrannical kings threatened to ___ anyone who broke the royal decree.",
         right: "Our robotics team worked out how to execute a tight ninety-degree turn without tipping.",
         silly: "I decided to execute my afternoon nap by jumping on a trampoline for two hours.",
@@ -1822,7 +1822,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "barter",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To trade goods or services directly without using money.",
         def2: "The system or act of trading goods without cash (noun).",
         blank: "At lunch, Leo tried to ___ his granola bar for Maya's homemade brownie.",
@@ -1878,7 +1878,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "forfeit",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To lose or be forced to give up something as a penalty for breaking a rule or failing to show up.",
         def2: "Something lost or surrendered as a penalty (noun).",
         blank: "Because three players missed the bus, the squad had to ___ the tournament match.",
@@ -2021,14 +2021,14 @@ window.WW_GRADES[8] = [
         word: "millennium",
         pos: "noun",
         def: "A span of one thousand years.",
-        blank: "Ancient bristlecone pine trees in California have lived for more than four ___.",
+        blank: "Ancient bristlecone pine trees in California can live for well over a full ___.",
         right: "Cities around the globe launched fireworks to welcome the new millennium in the year 2000.",
         silly: "Our ten-minute lunch break felt like a tiny millennium because it was only six hundred seconds.",
         sillyWhy: "A millennium is a full thousand years, not ten minutes."
       },
       {
         word: "mire",
-        pos: "noun",
+        pos: "noun / verb",
         def: "Deep, soggy mud or swampy ground; also a sticky, hard-to-escape problem.",
         def2: "To get stuck or bogged down in mud or difficulty (verb).",
         blank: "After three days of rain, the tractor's rear wheels sank deep into the ___.",
@@ -2327,7 +2327,7 @@ window.WW_GRADES[8] = [
         def2: "To droop or hang loosely, such as a tired dog's tongue.",
         blank: "On humid August afternoons, our beagle likes to ___ on the cool tile floor.",
         blank2: "After chasing the tennis ball, the golden retriever's pink tongue began to ___ out the side of his mouth.",
-        right: "We spent Sunday morning ready to loll in the porch hammocks with cold lemonade.",
+        right: "On lazy Sunday mornings, we love to loll in the porch hammocks with cold lemonade.",
         silly: "The sprinter decided to loll furiously down the track at twenty miles per hour.",
         sillyWhy: "Loll means lounging lazily, not sprinting at top speed."
       },
@@ -2387,7 +2387,7 @@ window.WW_GRADES[8] = [
     words: [
       {
         word: "accord",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A formal agreement, treaty, or state of harmony between people or nations.",
         def2: "To grant or give someone respect, status, or praise (verb).",
         blank: "After three days of talks, the two rival clubs signed an ___ to share the auditorium.",
@@ -2440,7 +2440,7 @@ window.WW_GRADES[8] = [
         def: "A sudden, brilliant success that pulls off something difficult.",
         def2: "A sudden, unlawful overthrow of a government (short for coup d'état).",
         blank: "Booking a Grammy-winning cellist to play at our middle school gym was a huge ___.",
-        blank2: "General soldiers seized the radio station during the midnight ___.",
+        blank2: "Rebel soldiers seized the radio station during the midnight ___.",
         right: "Landing the lead role as a first-time auditioner was an unforgettable coup.",
         silly: "We gathered six fresh brown eggs from the backyard chicken coup this morning.",
         sillyWhy: "A coup is a brilliant triumph or political takeover, not a chicken cage (that's a coop!)."
@@ -2483,7 +2483,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "institute",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To establish, launch, or put a new rule, system, or program into effect.",
         def2: "An organization devoted to education, science, or public service (noun).",
         blank: "The student council voted to ___ a Friday recycling competition between homerooms.",
@@ -2564,7 +2564,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "delegate",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To assign or entrust a task or responsibility to someone else.",
         def2: "A representative chosen to speak or vote for a group at a conference (noun).",
         blank: "Smart team captains ___ tasks instead of trying to do every single job alone.",
@@ -2629,7 +2629,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "requisite",
-        pos: "adjective",
+        pos: "adjective / noun",
         def: "Strictly required or necessary for a particular purpose.",
         def2: "Something essential that is needed (noun).",
         blank: "Make sure you bring the ___ permission slip before boarding the museum bus.",
@@ -2723,7 +2723,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "glut",
-        pos: "noun",
+        pos: "noun / verb",
         def: "An excessive oversupply of something—far more than anyone needs.",
         def2: "To flood or overfill a market or stomach to excess (verb).",
         blank: "A bumper harvest created a ___ of sweet peaches, dropping prices at the farmers' market.",
@@ -2836,7 +2836,7 @@ window.WW_GRADES[8] = [
         pos: "verb",
         def: "To push away or turn friendly people into distant or hostile strangers.",
         blank: "Constantly interrupting teammates will quickly ___ the people you need on your side.",
-        right: "The new policy risked trying to alienate loyal customers who had shopped there for decades.",
+        right: "The new fees threatened to alienate loyal customers who had shopped there for decades.",
         silly: "My friendly dog loves to alienate guests by wagging his tail and curling up on their laps.",
         sillyWhy: "Alienate means driving people away, not welcoming them warmly."
       },
@@ -2936,7 +2936,7 @@ window.WW_GRADES[8] = [
       },
       {
         word: "reproach",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To scold, criticize, or express disappointment in someone for a fault.",
         def2: "Disapproval, blame, or shame (noun).",
         blank: "Don't ___ yourself for one honest mistake—just learn from it and move forward.",

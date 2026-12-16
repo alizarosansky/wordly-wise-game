@@ -11,7 +11,7 @@ window.WW_GRADES[2] = [
         def: "A young cow, bull, elephant, or whale.",
         def2: "The fleshy back part of your leg between the knee and the ankle.",
         blank: "The baby ___ stayed close beside its mother cow in the sunny meadow.",
-        blank2: "After running five laps around the track, the back of my ___ felt sore.",
+        blank2: "After running five laps around the track, my left ___ felt sore.",
         right: "We watched the spotted calf drink milk in the barn.",
         silly: "She baked a chocolate calf in the oven for dessert.",
         sillyWhy: "A calf is a baby animal or part of your leg, not a dessert you bake!"
@@ -453,7 +453,7 @@ window.WW_GRADES[2] = [
         def: "To touch something very lightly as you move past it.",
         def2: "A tool with bristles used for cleaning, painting, or smoothing hair, or a thicket of bushes.",
         blank: "The tall grass seemed to ___ gently against our ankles as we walked.",
-        blank2: "Dip your paint ___ in the blue water before switching colors.",
+        blank2: "Dip your ___ in the cup of clean water before switching paint colors.",
         right: "A butterfly happened to brush past my nose in the garden.",
         silly: "The giant falling rock gave the sidewalk a gentle brush like a feather.",
         sillyWhy: "A heavy falling rock crashes hard—it does not touch lightly!"
@@ -484,8 +484,8 @@ window.WW_GRADES[2] = [
         blank: "After eating the crunchy red apple, toss the ___ into the compost bin.",
         blank2: "Scientists say the Earth has a super hot metal ___ deep inside.",
         right: "I cut open the apple core and counted five shiny brown seeds.",
-        silly: "She ate only the banana's hard apple core.",
-        sillyWhy: "Bananas do not have a hard seed core like apples do!"
+        silly: "She looked inside her peeled banana for its hard seed core.",
+        sillyWhy: "Bananas are soft all the way through and do not have a hard seed core like apples do!"
       },
       {
         word: "factory",
@@ -502,7 +502,7 @@ window.WW_GRADES[2] = [
         def: "A home where honeybees live and store their honey.",
         blank: "Hundreds of busy bees buzzed back to their ___ carrying yellow pollen.",
         right: "The beekeeper checked the wooden hive carefully to collect golden honey.",
-        silly: "The grumpy whale swam straight into a beehive for a nap.",
+        silly: "The giant whale tried to curl up inside a hive for a nap.",
         sillyWhy: "A hive is a small home for bees, not a giant ocean whale!"
       },
       {
@@ -538,7 +538,7 @@ window.WW_GRADES[2] = [
         def: "A shape that is round at one end and narrows to a point at the other.",
         def2: "The woody seed holder that grows on evergreen trees like pines.",
         blank: "The orange traffic ___ warned drivers not to cross the wet paint.",
-        blank2: "We collected a basket of brown pine ___s on our forest walk.",
+        blank2: "A brown pine ___ fell from the tall evergreen tree onto the forest trail.",
         right: "My strawberry ice cream sat neatly on top of a crisp sugar cone.",
         silly: "She drew a flat circle and proudly called it a pointy cone.",
         sillyWhy: "A cone narrows to a point like a party hat—it is not a flat circle!"
@@ -558,7 +558,7 @@ window.WW_GRADES[2] = [
         def: "The dirt or soil on the ground where plants grow.",
         def2: "The planet we live on (usually capitalized as Earth).",
         blank: "We dug a small hole in the rich brown ___ to plant our tomato seeds.",
-        blank2: "Astronauts looked out the window and saw blue oceans covering ___.",
+        blank2: "Astronauts looked out the window and saw blue oceans covering the ___.",
         right: "Worms tunnel through damp earth and help keep gardens healthy.",
         silly: "She poured a pitcher of cold earth over her pancakes instead of syrup.",
         sillyWhy: "Earth is soil and dirt—you definitely do not pour dirt on pancakes!"
@@ -616,7 +616,7 @@ window.WW_GRADES[2] = [
         def: "A gift given to someone on a special occasion.",
         def2: "Being here right now, or the time happening right now.",
         blank: "I wrapped the birthday ___ in shiny star paper with a yellow bow.",
-        blank2: "When the teacher called my name for attendance, I raised my hand and said, '___!'",
+        blank2: "Every student in our class was ___ for the special science assembly today.",
         right: "Grandma smiled brightly as she opened her handmade present.",
         silly: "He stayed home sick in bed, so he was present at his school desk.",
         sillyWhy: "Present means being right there, not staying home in bed!"
@@ -969,7 +969,7 @@ window.WW_GRADES[2] = [
         word: "besides",
         pos: "preposition / adverb",
         def: "In addition to; also; as well as.",
-        blank: "___ soccer, I also love swimming and riding my bicycle.",
+        blank: "What other planets do you want to learn about ___ Mars and Saturn?",
         right: "Who else is coming to the picnic besides Mia and Jonah?",
         silly: "He sat right besides the moon while eating his lunch in the cafeteria.",
         sillyWhy: "Besides means 'in addition to' (not 'next to', which is beside—and nobody eats lunch next to the moon!)."
@@ -988,7 +988,7 @@ window.WW_GRADES[2] = [
         pos: "noun",
         def: "A unit used for measuring how hot or cold the temperature is.",
         def2: "A special diploma earned when someone finishes college, or an amount of something.",
-        blank: "Water freezes into solid ice when the temperature drops to thirty-two ___s Fahrenheit.",
+        blank: "The temperature dropped by one ___ every hour as night fell.",
         blank2: "My older cousin studied hard for four years to earn her science ___.",
         right: "It was a sunny seventy-five degrees outside, which was perfect for the park.",
         silly: "He measured the length of his puppy's tail in degrees of temperature.",
@@ -1449,8 +1449,8 @@ window.WW_GRADES[2] = [
         blank: "Dip a crunchy green ___ of celery into peanut butter for a healthy snack.",
         blank2: "Watch the playful tabby cat ___ the toy feather across the carpet.",
         right: "The giant sunflower grew on a thick green stalk taller than my dad.",
-        silly: "She baked a crisp celery stalk into a shiny metal frying pan.",
-        sillyWhy: "A stalk is a plant stem—you cannot turn a vegetable stem into a metal pan!"
+        silly: "She tried to hammer a nail into the board using a crunchy celery stalk.",
+        sillyWhy: "A stalk is a plant stem, not a sturdy hammer!"
       },
       {
         word: "tusk",

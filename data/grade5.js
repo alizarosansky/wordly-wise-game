@@ -32,7 +32,7 @@ window.WW_GRADES[5] = [
         def: "To give out a job, task, or role to someone.",
         def2: "To choose or set aside for a particular purpose.",
         blank: "Our teacher will ___ each student a different planet to research.",
-        blank2: "The principal decided to ___ the extra room as a quiet study lounge.",
+        blank2: "The principal decided to ___ the extra room to the robotics club.",
         right: "Coach will assign each player a position before the game starts.",
         silly: "I had to assign my shoelaces so I wouldn't trip on the track.",
         sillyWhy: "Assign means to give out a task or role, not to tie your shoes."
@@ -124,7 +124,7 @@ window.WW_GRADES[5] = [
         def: "Able to wait calmly without getting annoyed or upset.",
         def2: "A person who is receiving care from a doctor or dentist.",
         blank: "You need to be ___ when waiting for a shy turtle to peek out of its shell.",
-        blank2: "The nurse checked the ___'s temperature before the doctor walked in.",
+        blank2: "The nurse checked on the ___ before the doctor walked in.",
         right: "Our art teacher is very patient when showing us how to blend watercolors.",
         silly: "Leo was so patient that he tapped his foot and shouted 'Hurry up!' every three seconds.",
         sillyWhy: "Patient means waiting calmly, not shouting and tapping your foot impatiently."
@@ -257,7 +257,7 @@ window.WW_GRADES[5] = [
         def2: "A product sent to another country for sale.",
         blank: "Many farms in Costa Rica ___ bananas and coffee beans around the world.",
         blank2: "Maple syrup is a famous ___ from Canada.",
-        right: "The port ships lumber to export to builders overseas.",
+        right: "The timber company plans to export lumber to builders overseas.",
         silly: "I decided to export my backpack from my bedroom to the kitchen table.",
         sillyWhy: "Export means shipping goods to another country, not carrying something to the next room."
       },
@@ -472,7 +472,7 @@ window.WW_GRADES[5] = [
         pos: "adj.",
         def: "Close to the exact number or amount, but not completely exact.",
         blank: "The captain gave an ___ arrival time of around three o'clock.",
-        right: "Can you give me an approximate guess of how many jellybeans are in the jar?",
+        right: "Can you give me an approximate count of how many jellybeans are in the jar?",
         silly: "The approximate number of pennies in the jar is exactly 417.00000 to the last fraction.",
         sillyWhy: "Approximate means a close estimate, not an exact count to the last decimal."
       },
@@ -714,7 +714,7 @@ window.WW_GRADES[5] = [
         def2: "A meeting between the leaders of different countries.",
         blank: "From the snowy ___, the hikers could see clouds floating below them.",
         blank2: "World leaders gathered at a global ___ to discuss protecting the oceans.",
-        right: "Standing on the summit of the peak, the climbers cheered and snapped a photo.",
+        right: "Standing on the summit of the mountain, the climbers cheered and snapped a photo.",
         silly: "We dug ten feet underground to reach the summit of the basement.",
         sillyWhy: "The summit is the very highest top point, not underground in a basement!"
       },
@@ -797,7 +797,7 @@ window.WW_GRADES[5] = [
         pos: "verb",
         def: "To speak out strongly and publicly against something as wrong or unfair.",
         blank: "Citizens gathered at town hall to ___ the plan to pollute the river.",
-        right: "The editorial helped denounce bullying in schools.",
+        right: "The student newspaper published an editorial to denounce bullying in schools.",
         silly: "I stood up to denounce my best friend by giving her a gold medal and cheering loudly.",
         sillyWhy: "Denounce means to criticize strongly in public, not praise with a gold medal!"
       },
@@ -1077,7 +1077,7 @@ window.WW_GRADES[5] = [
         pos: "noun",
         def: "Goods or freight carried by a ship, airplane, train, or truck.",
         blank: "Giant cranes lifted colorful containers of ___ off the docked ship.",
-        right: "The delivery plane carried emergency cargo of blankets and bottled water.",
+        right: "The delivery plane carried an emergency cargo of blankets and bottled water.",
         silly: "The ship's captain asked all the cargo to buckle their seat belts and enjoy the movie.",
         sillyWhy: "Cargo is goods and freight being shipped, not human passengers watching a movie!"
       },
@@ -1275,7 +1275,7 @@ window.WW_GRADES[5] = [
         blank: "The carpenter stacked fresh cedar ___ to build a new treehouse.",
         blank2: "We watched the sleepy grizzly bear ___ slowly across the rocky stream.",
         right: "The hardware store delivered all the lumber needed for our backyard deck.",
-        silly: "The tiny cheetah began to lumber at seventy miles per hour like a streak of lightning.",
+        silly: "The sleek cheetah began to lumber at seventy miles per hour like a streak of lightning.",
         sillyWhy: "To lumber means to move slowly and heavily, not dash at seventy miles per hour!"
       },
       {
@@ -1356,7 +1356,7 @@ window.WW_GRADES[5] = [
         word: "available",
         pos: "adj.",
         def: "Ready to be used, bought, or reached; free and not busy.",
-        blank: "Fresh library books about astronomy are now ___ on the top shelf.",
+        blank: "New library books about astronomy are now ___ on the top shelf.",
         right: "Are you available to practice our duet after school on Wednesday?",
         silly: "The sold-out concert tickets are totally available—there are zero seats left!",
         sillyWhy: "Available means ready and able to get, not completely sold out!"
@@ -1563,7 +1563,7 @@ window.WW_GRADES[5] = [
         pos: "verb",
         def: "To feel or show great joy and triumph over a success.",
         blank: "The whole stadium began to ___ when the goalie blocked the final penalty kick.",
-        right: "Scientists were thrilled to exult after their rover landed safely on Mars.",
+        right: "Scientists began to exult when their rover landed safely on Mars.",
         silly: "The kids began to exult with loud cheers when their ice cream cones fell in the dirt.",
         sillyWhy: "Exult means to rejoice over a great victory, not cheer over dropped ice cream!"
       },
@@ -1618,7 +1618,7 @@ window.WW_GRADES[5] = [
         word: "saunter",
         pos: "verb",
         def: "To walk along in a slow, relaxed, unhurried way.",
-        blank: "With no homework left, we decided to ___ slowly down the boardwalk eating pretzels.",
+        blank: "With no homework left, we decided to ___ down the sunny boardwalk eating pretzels.",
         right: "The giraffe seemed to saunter lazily across the sunny meadow.",
         silly: "Late for the school bus, I began to saunter at a furious sprint down the block.",
         sillyWhy: "Saunter means to stroll slowly and casually, not sprint in a rush!"
@@ -1724,7 +1724,7 @@ window.WW_GRADES[5] = [
         pos: "verb",
         def: "To pass into or pierce through something.",
         blank: "Even at noon, very little sunlight can ___ the thick jungle canopy.",
-        right: "A waterproof rain jacket keeps chilly drizzle from trying to penetrate your sweater.",
+        right: "Heavy rain could not penetrate the thick canvas tent.",
         silly: "The soft marshmallow managed to penetrate straight through a ten-inch steel wall.",
         sillyWhy: "Penetrate means to pierce or pass through—a soft marshmallow would just bounce off steel!"
       },
@@ -2001,7 +2001,7 @@ window.WW_GRADES[5] = [
         word: "delicate",
         pos: "adj.",
         def: "Easily broken or damaged; finely made and fragile.",
-        blank: "Hold the ___ butterfly wing gently by the flower stem, never with your fingers.",
+        blank: "Handle the ___ glass ornament with both hands so it doesn't shatter.",
         right: "Grandma keeps her delicate hand-painted teacups inside a glass cabinet.",
         silly: "The delicate steel bulldozer smashed right through the concrete wall without a scratch.",
         sillyWhy: "Delicate means fragile and easily damaged, not a heavy steel bulldozer!"
@@ -2188,7 +2188,7 @@ window.WW_GRADES[5] = [
         def2: "To slowly turn wood or bone into solid stone over millions of years.",
         blank: "The sudden roar of thunder right overhead seemed to ___ the nervous puppy.",
         blank2: "Minerals in the soil can ___ fallen ancient trees into colorful rock.",
-        right: "In Arizona's Petrified Forest, ancient logs have turned into sparkling stone.",
+        right: "Over millions of years, minerals in groundwater can petrify buried logs into solid stone.",
         silly: "A gentle, smiling butterfly landed on a daisy and managed to petrify the whole town with fear.",
         sillyWhy: "Petrify means to freeze with extreme fear (or turn to stone), not watch a peaceful butterfly!"
       },
@@ -2437,7 +2437,7 @@ window.WW_GRADES[5] = [
         pos: "verb",
         def: "To slowly wear away soil, rock, or land through wind, water, or ice.",
         blank: "Crashing ocean waves gradually ___ the sandy cliffs along the shoreline.",
-        right: "Planting deep-rooted grass helps keep rainwater from trying to erode the hillside.",
+        right: "Without tree roots to hold the soil, heavy rain can quickly erode a steep hillside.",
         silly: "The river worked for centuries to erode the canyon by piling brand-new skyscrapers on top of it.",
         sillyWhy: "Erode means to wear away and carry off soil or rock, not build skyscrapers!"
       },
@@ -2633,7 +2633,7 @@ window.WW_GRADES[5] = [
         def: "Out of date and no longer used because newer, better things have replaced it.",
         blank: "Pay phones on street corners became mostly ___ once everyone carried cell phones.",
         right: "The museum exhibits obsolete gadgets like floppy disks and rotary telephones.",
-        silly: "The brand-new solar-powered flying car invented tomorrow is already totally obsolete.",
+        silly: "The brand-new solar-powered flying car that just came out today is already totally obsolete.",
         sillyWhy: "Obsolete means old-fashioned and replaced by newer things, not a futuristic new invention!"
       },
       {
@@ -2680,7 +2680,7 @@ window.WW_GRADES[5] = [
         def: "A solemn, deeply serious promise.",
         def2: "To make a solemn, serious promise to do something.",
         blank: "The knights made a sacred ___ to defend the village from harm.",
-        blank2: "After losing by one point, the players ___ to practice twice as hard for next season.",
+        blank2: "Every New Year's Day, I ___ to keep my desk neat and organized.",
         right: "She kept her vow to read at least thirty books before the end of fifth grade.",
         silly: "Every morning the dairy farmer milked the spotted brown vow in the barn.",
         sillyWhy: "You milk a 'cow'! A 'vow' is a serious promise."
@@ -2742,9 +2742,9 @@ window.WW_GRADES[5] = [
         pos: "noun",
         def: "A strong, often unpleasant or harmful gas, smoke, or vapor.",
         def2: "To feel and show boiling anger or irritation.",
-        blank: "Scientists wore masks to avoid breathing any sulfur ___ near the crater.",
+        blank: "A stinging ___ of sulfur rose from the rocky vent near the crater.",
         blank2: "He began to ___ when his little brother accidentally deleted his saved game.",
-        right: "Open the window so the paint fume can drift outside.",
+        right: "She tried not to fume when her brother accidentally bumped her jigsaw puzzle.",
         silly: "The fresh garden rose gave off a poisonous, choking fume that made everyone cough.",
         sillyWhy: "A fume is an irritating smoke or gas—a sweet rose gives off perfume or aroma, not choking fumes!"
       },
@@ -2798,7 +2798,7 @@ window.WW_GRADES[5] = [
         pos: "verb",
         def: "To burn skin with boiling liquid or hot steam.",
         blank: "Be careful lifting the lid off the pasta pot so the hot steam doesn't ___ your fingers.",
-        right: "Always test bath water with your wrist so it is warm and never hot enough to scald.",
+        right: "Always test bath water with your wrist so it isn't hot enough to scald your skin.",
         silly: "Jumping into an icy snowbank will immediately scald your toes with boiling heat.",
         sillyWhy: "Scald means to burn with super-hot liquid or steam, not freeze in snow!"
       },
@@ -2950,7 +2950,7 @@ window.WW_GRADES[5] = [
         def2: "Good, honest, and following high standards of right and wrong.",
         blank: "The ___ of 'The Tortoise and the Hare' is that slow and steady wins the race.",
         blank2: "Returning the extra change to the cashier was the ___ thing to do.",
-        right: "Every Aesop's fable ends with a memorable moral.",
+        right: "Each of Aesop's fables ends with a memorable moral.",
         silly: "We went snorkeling in the warm ocean to admire the colorful pink moral reef.",
         sillyWhy: "A reef is made of 'coral'! A 'moral' is a story's lesson or doing what is right."
       },

@@ -58,7 +58,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "epidemic",
-        pos: "noun",
+        pos: "noun / adjective",
         def: "The rapid spread of a disease to many people at the same time.",
         def2: "Spreading rapidly and widely like a disease (adjective).",
         blank: "Health officials worked quickly to contain the flu ___ before winter.",
@@ -69,7 +69,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "estimate",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To make a careful guess about the size, cost, or amount of something.",
         def2: "A rough calculation or statement of likely cost (noun).",
         blank: "Can you ___ how many jellybeans are packed inside this glass jar?",
@@ -134,7 +134,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "sham",
-        pos: "noun",
+        pos: "noun / verb",
         def: "Something fake or phony that is meant to deceive people.",
         def2: "To pretend or fake something (verb).",
         blank: "The treasure map turned out to be a ___ drawn on tea-stained paper.",
@@ -145,7 +145,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "trek",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A long, slow, and difficult journey, especially on foot.",
         def2: "To travel slowly and with difficulty (verb).",
         blank: "The explorers packed extra water for their five-day ___ across the desert.",
@@ -268,7 +268,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "slaughter",
-        pos: "noun",
+        pos: "noun / verb",
         def: "The killing of animals for food, or the violent killing of many people.",
         def2: "To kill in a cruel or massive way; to defeat overwhelmingly in a game (verb).",
         blank: "Conservationists fought to stop the illegal ___ of endangered elephants.",
@@ -378,7 +378,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "heed",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To pay careful attention to advice or a warning.",
         def2: "Careful attention or notice (noun).",
         blank: "Sailors must ___ storm warnings before heading out into open water.",
@@ -389,7 +389,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "mortal",
-        pos: "adjective",
+        pos: "adjective / noun",
         def: "Subject to death; not able to live forever.",
         def2: "Causing death; fatal or extreme (also noun: a human being).",
         blank: "In Greek myths, heroes were ___ while the gods on Mount Olympus were immortal.",
@@ -400,7 +400,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "muse",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To think deeply and quietly about something.",
         def2: "A person or force that inspires an artist or writer (noun).",
         blank: "She sat by the window to ___ over which high school electives to choose.",
@@ -411,7 +411,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "pioneer",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A person who is among the first to explore a region or develop a new field.",
         def2: "To open up or lead the way in a new area (verb).",
         blank: "Ada Lovelace was a ___ in the early history of computer programming.",
@@ -422,7 +422,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "plague",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A deadly, fast-spreading disease, or something that causes widespread trouble.",
         def2: "To annoy, bother, or trouble continuously (verb).",
         blank: "A ___ of locusts swept through the valley and ate every green crop.",
@@ -497,7 +497,7 @@ window.WW_GRADES[7] = [
         pos: "verb",
         def: "To consist of or be made up of.",
         def2: "To form or make up a whole.",
-        blank: "The United States ___ fifty individual states and several territories.",
+        blank: "The three main floors ___ fifty classrooms and two large science labs.",
         blank2: "Seventh graders ___ nearly a third of our middle school's orchestra.",
         right: "A balanced breakfast should comprise protein, whole grains, and fruit.",
         silly: "One single grape comprised the entire mountain range of the Himalayas.",
@@ -594,7 +594,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "reprimand",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To scold harshly or officially for wrongdoing.",
         def2: "A formal or stern scolding from someone in authority (noun).",
         blank: "The captain had to ___ the sailor for falling asleep on watch duty.",
@@ -742,7 +742,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "toil",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To work long, hard, and exhaustingly.",
         def2: "Hard, tiring physical labor (noun).",
         blank: "Farmworkers ___ in the sun from dawn until dusk during harvest season.",
@@ -769,7 +769,7 @@ window.WW_GRADES[7] = [
     words: [
       {
         word: "addict",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A person who has an uncontrollable habit or strong dependence on something.",
         def2: "To cause someone to become strongly dependent on a habit or substance (verb).",
         blank: "She jokes that she is a crossword puzzle ___ because she solves three every morning.",
@@ -789,7 +789,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "bias",
-        pos: "noun",
+        pos: "noun / verb",
         def: "An unfair preference or prejudice for or against one person or group.",
         def2: "To unfairly influence someone's judgment (verb).",
         blank: "News reporters strive to write articles without personal ___.",
@@ -829,7 +829,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "debut",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A person's first public appearance or a product's first release.",
         def2: "To appear in public or be introduced for the very first time (verb).",
         blank: "The young violinist received a standing ovation at her Carnegie Hall ___.",
@@ -894,7 +894,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "retort",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To reply quickly in a sharp, witty, or angry way.",
         def2: "A quick, clever, or sharp reply (noun).",
         blank: "\"At least I actually finished my homework!\" he was quick to ___.",
@@ -905,7 +905,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "stint",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A fixed period of time spent doing a particular job or activity.",
         def2: "To be overly stingy or hold back on giving enough (verb).",
         blank: "After a two-year ___ teaching abroad, Mr. Kim returned to our school.",
@@ -986,7 +986,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "lavish",
-        pos: "adjective",
+        pos: "adjective / verb",
         def: "Extremely rich, generous, or extravagant in amount or style.",
         def2: "To give generously or in huge amounts (verb).",
         blank: "The movie star threw a ___ banquet with ice sculptures and live orchestras.",
@@ -997,7 +997,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "pluck",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To pull off, pick, or tug quickly with fingers.",
         def2: "Courage, spirit, and determination in the face of danger (noun).",
         blank: "Watch how the guitarist can ___ the strings to create a crisp rhythm.",
@@ -1111,7 +1111,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "headlong",
-        pos: "adverb",
+        pos: "adverb / adjective",
         def: "With the head first; recklessly and with great speed.",
         def2: "Rushed, reckless, and done without thinking (adjective).",
         blank: "The excited puppy dashed ___ into the pile of autumn leaves.",
@@ -1207,7 +1207,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "throng",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A large, tightly packed crowd of people.",
         def2: "To gather or press together in a huge crowd (verb).",
         blank: "A cheering ___ of fans lined the avenue for the championship parade.",
@@ -1252,7 +1252,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "flourish",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To grow strong, healthy, and successful; to thrive.",
         def2: "To wave something dramatically in the air (verb), or a bold, showy gesture (noun).",
         blank: "Tomato plants ___ when they get plenty of sunshine and steady water.",
@@ -1263,7 +1263,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "garrison",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A group of soldiers stationed in a fort or town to defend it, or the fort itself.",
         def2: "To station troops in a place to guard or protect it (verb).",
         blank: "The hilltop ___ kept watch over the valley road day and night.",
@@ -1283,7 +1283,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "hoard",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To collect and hide away a large supply of something selfishly or secretly.",
         def2: "A hidden store or large stash of valuable items (noun).",
         blank: "Squirrels ___ acorns inside hollow trees to survive the freezing winter.",
@@ -1332,7 +1332,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "principal",
-        pos: "adjective",
+        pos: "adjective / noun",
         def: "Most important, main, or highest in rank.",
         def2: "The head leader of a school, or an original sum of money invested or borrowed (noun).",
         blank: "Wheat is the ___ crop grown across the vast central plains.",
@@ -1361,7 +1361,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "sacrifice",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To give up something valuable for the sake of a greater goal or another person.",
         def2: "Something valuable given up, or an offering made in a religious ceremony (noun).",
         blank: "She chose to ___ her Saturday morning sleep to volunteer at the food bank.",
@@ -1457,7 +1457,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "monitor",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To watch, check, or track closely over time.",
         def2: "A display screen, or a person/device that keeps watch (noun).",
         blank: "Marine biologists use satellite tags to ___ the migration paths of whales.",
@@ -1508,7 +1508,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "verge",
-        pos: "noun",
+        pos: "noun / verb",
         def: "The edge, border, or brink of something.",
         def2: "To come very close to or border on something (verb).",
         blank: "Several rare bird species were once on the ___ of disappearing forever.",
@@ -1582,29 +1582,29 @@ window.WW_GRADES[7] = [
       },
       {
         word: "fathom",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To figure out or understand something deep or puzzling.",
         def2: "A unit of length equal to six feet, used to measure ocean depth (noun).",
         blank: "I still cannot ___ how the magician guessed the exact card in my pocket.",
-        blank2: "The sunken shipwreck rests at a depth of forty ___ below the surface.",
+        blank2: "Every single ___ on the nautical chart represents six feet of water depth.",
         right: "Scientists are still working to fathom how deep-sea vents support strange life.",
         silly: "He fathomed the sandwich by dropping it straight into a blender with ketchup.",
         sillyWhy: "Fathom means understanding deeply or measuring water depth, not blending lunch."
       },
       {
         word: "pique",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To spark, excite, or arouse curiosity or interest.",
         def2: "A feeling of hurt pride or brief resentment (noun).",
         blank: "The mysterious locked diary was sure to ___ the detective's curiosity.",
         blank2: "In a fit of ___, he slammed his notebook shut and refused to play another round.",
         right: "The trailer's cliffhanger ending piqued my interest in seeing the movie.",
         silly: "The boring ten-hour lecture about paint drying piqued everyone's wild excitement.",
-        sillyWhy: "Pique means sparking curiosity or irritation, which watching paint dry rarely does."
+        sillyWhy: "Pique means sparking lively interest or curiosity, not boring people with paint drying."
       },
       {
         word: "probe",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To explore, examine, or investigate something thoroughly.",
         def2: "An unmanned spacecraft or slender tool used to explore hard-to-reach places (noun).",
         blank: "Journalists began to ___ the company's safety records after the recall.",
@@ -1626,7 +1626,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "rupture",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To burst, split, or break open suddenly under pressure.",
         def2: "A sudden break, tear, or split in a pipe, tissue, or relationship (noun).",
         blank: "Freezing winter temperatures can cause outdoor water pipes to ___.",
@@ -1727,7 +1727,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "attribute",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To credit or regard something as caused by a particular person or factor.",
         def2: "A quality, feature, or characteristic of a person or thing (noun).",
         blank: "Coaches ___ the team's winning streak to their daily stamina drills.",
@@ -1747,7 +1747,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "compromise",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To settle a disagreement by each side giving up part of what it wants.",
         def2: "An agreement reached through mutual give-and-take (noun); or to put at risk (verb).",
         blank: "Let's ___: we'll watch your comedy tonight and my adventure movie tomorrow.",
@@ -1785,10 +1785,10 @@ window.WW_GRADES[7] = [
       },
       {
         word: "incline",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To slope, lean, or tend toward a certain opinion or action.",
         def2: "A sloped surface, ramp, or hill (noun).",
-        blank: "I ___ to agree with Marcus—starting the project early will save us stress.",
+        blank: "The cobblestone street begins to ___ steeply as it approaches the hilltop castle.",
         blank2: "Pushing the heavy wheelbarrow up the steep ___ made my arms ache.",
         right: "The wheelchair ramp provides a gentle incline up to the library entrance.",
         silly: "The flat, level tabletop had a dramatic vertical incline straight into the ceiling.",
@@ -1814,7 +1814,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "orbit",
-        pos: "noun",
+        pos: "noun / verb",
         def: "The curved path an object follows around a star, planet, or moon.",
         def2: "To circle around a planet, star, or central object in space (verb).",
         blank: "Earth completes one full ___ around the Sun roughly every 365 days.",
@@ -1917,7 +1917,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "mentor",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A wise, experienced, and trusted teacher, coach, or advisor.",
         def2: "To guide, advise, and train someone less experienced (verb).",
         blank: "A retired engineer volunteered as a ___ for our middle school robotics team.",
@@ -1968,7 +1968,7 @@ window.WW_GRADES[7] = [
         def: "A narrow waterway connecting two larger bodies of water.",
         def2: "A difficult, tight, or desperate situation (usually plural: straits).",
         blank: "Cargo ships sail through the narrow ___ of Gibraltar to enter the Mediterranean Sea.",
-        blank2: "After the factory closed, many families found themselves in dire financial ___.",
+        blank2: "After the factory closed, the town found itself in a desperate financial ___.",
         right: "Strong currents rush through the strait between the island and the mainland.",
         silly: "I drew a straight line on my notebook paper and sailed a battleship down the strait.",
         sillyWhy: "A strait is a narrow ocean passage or tough spot, not a pencil line on paper."
@@ -2025,7 +2025,7 @@ window.WW_GRADES[7] = [
         def2: "Causing sadness or miserably poor in quality.",
         blank: "Gray skies and nonstop drizzle made for a ___ Saturday afternoon.",
         blank2: "After a ___ first half with ten turnovers, the team regrouped at halftime.",
-        right: "After a dismal first quarter, the team rallied to win the basketball game.",
+        right: "After a dismal rehearsal on Tuesday, the band practiced twice as hard and nailed the concert.",
         silly: "Everyone cheered wildly over the dismal, sunshine-filled championship celebration.",
         sillyWhy: "Dismal means gloomy and depressing, not joyful and sunshine-filled."
       },
@@ -2063,7 +2063,7 @@ window.WW_GRADES[7] = [
         def2: "Extremely famous and widely admired over a long period of time.",
         blank: "King Arthur is a ___ ruler whose tales have inspired books for centuries.",
         blank2: "Babe Ruth's ___ home runs are still celebrated by baseball fans today.",
-        right: "King Arthur is a legendary ruler whose tales have inspired books for centuries.",
+        right: "Her grandfather's legendary apple pie won first place at the county fair six years in a row.",
         silly: "His legendary sandwich was eaten quietly alone yesterday and forgotten five minutes later.",
         sillyWhy: "Legendary means famously remembered for ages, not forgotten in five minutes."
       },
@@ -2141,7 +2141,7 @@ window.WW_GRADES[7] = [
     words: [
       {
         word: "complement",
-        pos: "noun",
+        pos: "noun / verb",
         def: "Something that completes, balances, or goes perfectly with something else.",
         def2: "To pair well with or enhance another thing (verb).",
         blank: "Fresh mint is the ideal ___ to a bowl of sweet summer watermelon.",
@@ -2273,7 +2273,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "warble",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To sing softly with sweet, trilling, or gently quivering notes like a songbird.",
         def2: "A sweet, trilling birdlike song or sound (noun).",
         blank: "At sunrise, robins begin to ___ outside my bedroom window.",
@@ -2302,7 +2302,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "camouflage",
-        pos: "noun",
+        pos: "noun / verb",
         def: "Colors, patterns, or materials that disguise something so it blends into its surroundings.",
         def2: "To hide or disguise something so it blends in (verb).",
         blank: "A chameleon's shifting skin provides remarkable ___ against hungry predators.",
@@ -2313,7 +2313,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "ebb",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To flow back, fall away, or gradually grow weaker.",
         def2: "The flowing back of the tide toward the sea, or a decline in strength (noun).",
         blank: "As the sun went down, our energy began to ___ after ten miles of hiking.",
@@ -2324,7 +2324,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "forage",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To search widely for food or supplies in the wild.",
         def2: "Food such as grass, hay, or grain for horses and farm animals (noun).",
         blank: "Bears ___ for berries, roots, and insects throughout late summer.",
@@ -2362,7 +2362,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "maneuver",
-        pos: "noun",
+        pos: "noun / verb",
         def: "A skillful, planned movement or clever trick.",
         def2: "To steer, guide, or move skillfully around obstacles (verb).",
         blank: "The pilot executed a smooth ___ to avoid the storm cloud.",
@@ -2430,7 +2430,7 @@ window.WW_GRADES[7] = [
         pos: "verb",
         def: "To gradually train a young mammal to eat solid food instead of mother's milk.",
         def2: "To help someone gradually give up a habit or dependence.",
-        blank: "By eight weeks old, most kittens are ready to ___ onto soft kitten food.",
+        blank: "By eight weeks old, shelter staff can ___ kittens onto soft solid food.",
         blank2: "He decided to ___ himself off late-night video games so he could sleep better.",
         right: "Zookeepers carefully wean baby pandas onto tender bamboo shoots.",
         silly: "She weaned her sister off soda by buying her forty cases of extra-sweet cola.",
@@ -2454,7 +2454,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "assent",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To agree to or approve a proposal, plan, or request.",
         def2: "Official agreement or approval (noun).",
         blank: "Every committee member had to ___ before the new club charter took effect.",
@@ -2546,7 +2546,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "resolve",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To make a firm decision, or to solve a problem or dispute.",
         def2: "Firm determination and strong willpower (noun).",
         blank: "Both neighbors met over coffee to ___ their disagreement peacefully.",
@@ -2566,7 +2566,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "sovereign",
-        pos: "noun",
+        pos: "noun / adjective",
         def: "A supreme ruler, such as a king, queen, or emperor.",
         def2: "Self-governing and independent; supreme in power (adjective).",
         blank: "For centuries, the ___ ruled the island kingdom from the hilltop castle.",
@@ -2593,7 +2593,7 @@ window.WW_GRADES[7] = [
     words: [
       {
         word: "acclaim",
-        pos: "noun",
+        pos: "noun / verb",
         def: "Loud, enthusiastic praise and public approval.",
         def2: "To praise warmly or applaud publicly (verb).",
         blank: "The young filmmaker won international ___ for her moving documentary.",
@@ -2687,7 +2687,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "premiere",
-        pos: "noun",
+        pos: "noun / verb",
         def: "The very first public performance or showing of a play, movie, or musical work.",
         def2: "To present or show a performance or film for the very first time (verb).",
         blank: "Actors walked down the red carpet at the world ___ of the animated film.",
@@ -2761,7 +2761,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "alternative",
-        pos: "noun",
+        pos: "noun / adjective",
         def: "A different choice or option you can pick instead.",
         def2: "Offering a different choice outside the usual way (adjective).",
         blank: "When the bridge flooded, taking the ferry was our only ___.",
@@ -2772,7 +2772,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "canine",
-        pos: "adjective",
+        pos: "adjective / noun",
         def: "Relating to dogs or members of the dog family (such as wolves and foxes).",
         def2: "A dog or related animal, or one of the four pointed teeth next to the incisors (noun).",
         blank: "Sled dogs show extraordinary ___ endurance across hundreds of snowy miles.",
@@ -2803,7 +2803,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "dispatch",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To send off quickly on official business or an urgent mission.",
         def2: "Quick efficiency and speed, or an official written message or report (noun).",
         blank: "The emergency center will ___ an ambulance within sixty seconds of the call.",
@@ -2820,8 +2820,8 @@ window.WW_GRADES[7] = [
         blank: "Can you explain the ___ between weather and long-term climate?",
         blank2: "She graduated with ___ after earning top marks in every science course.",
         right: "There is an important distinction between confidence and bragging.",
-        silly: "There was a huge distinction between the two identical twins' exact same fingerprints—oh wait, there wasn't.",
-        sillyWhy: "A distinction is a real, clear difference—if two things are identical, there is none."
+        silly: "He earned the school's highest academic distinction by sleeping through every single class all year.",
+        sillyWhy: "Distinction means special honor for excellence—or a clear difference—not sleeping through class."
       },
       {
         word: "endure",
@@ -2906,7 +2906,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "badger",
-        pos: "verb",
+        pos: "verb / noun",
         def: "To pester, nag, or annoy someone repeatedly until they give in.",
         def2: "A stocky, burrowing mammal with a striped face and sharp claws (noun).",
         blank: "Stop trying to ___ your sister for her headphones—she already said she needs them.",
@@ -2944,7 +2944,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "derelict",
-        pos: "adjective",
+        pos: "adjective / noun",
         def: "Abandoned, neglected, and falling into ruin; or failing to do one's duty.",
         def2: "An abandoned ship or building, or a homeless person without means of support (noun).",
         blank: "The city cleared out the ___ warehouse to build a bright community park.",
@@ -2982,7 +2982,7 @@ window.WW_GRADES[7] = [
       },
       {
         word: "foster",
-        pos: "verb",
+        pos: "verb / adjective",
         def: "To encourage, nurture, and help something grow or develop.",
         def2: "Providing temporary family care to a child or animal (adjective).",
         blank: "Group science projects ___ teamwork, curiosity, and creative problem-solving.",
