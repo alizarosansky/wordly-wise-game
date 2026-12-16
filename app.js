@@ -19,13 +19,13 @@
     { id: "fox", emoji: "🦊", name: "Fina Fox", cost: 10 },
     { id: "penguin", emoji: "🐧", name: "Pip Penguin", cost: 15 },
     { id: "octopus", emoji: "🐙", name: "Otto Octopus", cost: 20 },
-    { id: "unicorn", emoji: "🦄", name: "Star Unicorn", cost: 25 },
+    { id: "unicorn", emoji: "🦄", name: "Una Unicorn", cost: 25 },
     { id: "butterfly", emoji: "🦋", name: "Bella Butterfly", cost: 35 },
-    { id: "dino", emoji: "🦖", name: "Rexy Dino", cost: 40 },
+    { id: "dino", emoji: "🦖", name: "Dino Dave", cost: 40 },
     { id: "rocket", emoji: "🚀", name: "Rex Rocket", cost: 50 },
-    { id: "dolphin", emoji: "🐬", name: "Splash Dolphin", cost: 60 },
+    { id: "dolphin", emoji: "🐬", name: "Danny Dolphin", cost: 60 },
     { id: "dragon", emoji: "🐉", name: "Dash Dragon", cost: 75 },
-    { id: "robot", emoji: "🤖", name: "Beep Robot", cost: 90 },
+    { id: "robot", emoji: "🤖", name: "Robbie Robot", cost: 90 },
     { id: "lion", emoji: "🦁", name: "Leo Lion", cost: 120 }
   ];
 
