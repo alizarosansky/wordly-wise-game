@@ -281,9 +281,27 @@
       <div class="pin-gate-card">
         <div class="pin-gate-icon">🔐</div>
         <h2 id="pin-gate-title">Teacher Dashboard</h2>
-        <p id="pin-gate-subtitle" class="muted">Create a 4-digit Teacher PIN to assign lessons, verify words, and protect assignments from student edits.</p>
+        <p id="pin-gate-subtitle" class="muted">Sign in with your Class Code &amp; 4-digit PIN, or create a new zero-PII Teacher Class to save multiple assignment links.</p>
+
+        <div id="pin-mode-tabs" class="pin-mode-tabs">
+          <button id="tab-teacher-open" type="button" class="pin-tab active">🔑 Open My Class</button>
+          <button id="tab-teacher-new" type="button" class="pin-tab">🆕 Create New Class</button>
+        </div>
 
         <form id="teacher-pin-form" class="pin-form">
+          <label id="class-code-wrap" class="pin-field">
+            <span>Class Code <small class="muted">(e.g. OWL-482)</small></span>
+            <input
+              id="teacher-class-code-input"
+              type="text"
+              maxlength="20"
+              autocomplete="off"
+              required
+              placeholder="OWL-482"
+              class="text-input class-code-input"
+            />
+          </label>
+
           <label class="pin-field">
             <span id="pin-input-label">Enter 4-Digit Teacher PIN</span>
             <input
@@ -324,7 +342,7 @@
         <div id="pin-forgot-wrap" class="pin-forgot-wrap hidden">
           <button id="btn-forgot-pin" type="button" class="link-mini-btn">Forgot your PIN on this computer?</button>
           <div id="pin-reset-box" class="pin-reset-box hidden">
-            <p class="muted" style="margin-bottom: 8px;">Zero-PII local reset: type <strong>RESET</strong> below to clear the Teacher PIN saved on this computer.</p>
+            <p class="muted" style="margin-bottom: 8px;">Zero-PII local reset: type <strong>RESET</strong> below to clear the saved Class Code &amp; PIN on this computer.</p>
             <input id="pin-reset-confirm-input" type="text" autocomplete="off" placeholder="Type RESET" class="text-input" style="max-width: 210px; margin: 0 auto 8px; text-align: center;" />
             <div>
               <button id="btn-confirm-reset-pin" type="button" class="chip-action">Confirm Reset</button>
@@ -338,11 +356,29 @@
     <section id="screen-teacher" class="screen">
       <div class="subscreen-header">
         <button class="ghost-btn" data-go-home>← Student View</button>
-        <h2>👩‍🏫 Teacher Dashboard</h2>
+        <div>
+          <h2>👩‍🏫 Teacher Dashboard</h2>
+          <p class="muted" id="teacher-class-meta">🏫 Class Code: <strong id="teacher-class-code-display">---</strong> • <span id="teacher-sync-status">Checking cloud...</span></p>
+        </div>
         <div class="quick-actions">
           <button id="btn-change-pin" class="chip-action" type="button">🔑 Change PIN</button>
           <button id="btn-lock-teacher" class="chip-action" type="button">🔒 Lock</button>
         </div>
+      </div>
+
+      <!-- Saved Assignment Links Library -->
+      <div class="panel saved-links-panel">
+        <div class="panel-header">
+          <div>
+            <h3>📚 My Saved Assignment Links (<span id="saved-links-count">0</span>)</h3>
+            <p class="muted">Create and save as many weekly lesson links as you need. Copy any link or clickable parent email anytime—editing a saved link updates it automatically!</p>
+          </div>
+          <div class="quick-actions">
+            <button id="btn-refresh-saved-links" class="chip-action" type="button">🔄 Sync</button>
+            <button id="btn-new-assignment" class="primary-btn" type="button">+ New Link</button>
+          </div>
+        </div>
+        <div id="saved-links-list" class="saved-links-list"></div>
       </div>
 
       <!-- Step 1: Choose Grade & Lesson to Assign -->
@@ -455,7 +491,8 @@
         </div>
 
         <div class="teacher-share-actions">
-          <button id="btn-copy-share-link" class="primary-btn" type="button">📋 Copy Link</button>
+          <button id="btn-save-assignment-link" class="primary-btn" type="button">💾 Save Link to My Library</button>
+          <button id="btn-copy-share-link" class="secondary-btn" type="button">📋 Copy Link</button>
           <button id="btn-email-parents" class="secondary-btn email-btn" type="button">✉️ Email to Parents</button>
           <button id="btn-preview-student" class="secondary-btn" type="button">👀 Preview as Student</button>
           <button id="btn-teacher-print" class="secondary-btn" type="button">🖨️ Print Worksheet</button>

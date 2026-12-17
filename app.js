@@ -3,6 +3,9 @@
   "use strict";
 
   const STORAGE_KEY = "wordly_explorer_g3_v1";
+  const SUPABASE_URL = "https://einzcxrdhfaohmcajjgl.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_G_GbTh56QPhs41e65JFc9g_foH_uTsY";
+  const CLASS_WORDS = ["OWL", "FOX", "BEAR", "STAR", "FROG", "LILY", "MOON", "LEAF", "SUN", "DINO"];
 
   const GRADE_CATALOG = [
     { grade: 2, label: "Grade 2", sub: "Book 2 • 15 Lessons", icon: "🐣" },
@@ -147,7 +150,9 @@
     unlockedBadges: [],
     lessonStars: {}, // lessonId -> stars earned
     lessonOverrides: {}, // "g3_1" -> custom array of word objects
+    classCode: null, // e.g. "OWL-482"
     teacherPinHash: null, // salted hash of 4-digit teacher PIN
+    savedLinks: [], // [{ slug, title, grade, lessonId, words, cloudSynced, updatedAt }]
     customWords: []
   };
 
@@ -157,8 +162,10 @@
   let teacherGrade = state.grade || 3;
   let teacherLessonId = 1;
   let teacherUnlocked = false;
+  let editingSavedSlug = null;
+  let cloudReady = false;
   let pinGateMode = "unlock"; // "create" | "unlock" | "change"
-  let activeAssignment = null; // { title, grade, lessonId, words, pinHash }
+  let activeAssignment = null; // { slug, title, grade, lessonId, words, pinHash, fromCloud }
   let audioCtx = null;
   const loadedGradeScripts = { 3: true };
   // Session memory to prevent repeating the same words & sentences across rounds
@@ -1292,6 +1299,265 @@
     });
   }
 
+  // -------------------- Supabase Cloud Sync (Zero-PII RPCs) --------------------
+  async function supabaseRpc(fnName, params = {}) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        },
+        body: JSON.stringify(params)
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        return { ok: false, status: res.status, error: errText };
+      }
+      const data = await res.json().catch(() => null);
+      return { ok: true, data };
+    } catch (err) {
+      return { ok: false, status: 0, error: String(err) };
+    }
+  }
+
+  function generateClassCode() {
+    const word = CLASS_WORDS[Math.floor(Math.random() * CLASS_WORDS.length)];
+    const num = Math.floor(100 + Math.random() * 900);
+    return `${word}-${num}`;
+  }
+
+  function generateShortSlug(grade, lessonId) {
+    const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+    let rand = "";
+    for (let i = 0; i < 4; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+    const lPart = lessonId === "custom" ? "c" : `l${lessonId}`;
+    return `g${grade}-${lPart}-${rand}`;
+  }
+
+  function getSavedLinkUrl(linkObj) {
+    const baseUrl = `${window.location.origin}${window.location.pathname}`;
+    if (linkObj.cloudSynced) {
+      return `${baseUrl}?a=${encodeURIComponent(linkObj.slug)}`;
+    }
+    const payload = {
+      v: 1,
+      g: linkObj.grade,
+      l: linkObj.lessonId,
+      t: linkObj.title,
+      w: (linkObj.words || []).map((w) => {
+        const item = { w: w.word, p: w.pos, d: w.def, b: w.blank, r: w.right, s: w.silly || "" };
+        if (w.sillyWhy) item.y = w.sillyWhy;
+        if (w.def2) item.d2 = w.def2;
+        if (w.blank2) item.b2 = w.blank2;
+        return item;
+      })
+    };
+    if (state.teacherPinHash) payload.ph = state.teacherPinHash;
+    return `${baseUrl}#assign=${encodeAssignmentPayload(payload)}`;
+  }
+
+  async function syncSavedLinksFromCloud() {
+    const statusEl = document.getElementById("teacher-sync-status");
+    if (!state.classCode || !state.teacherPinHash) return;
+    if (statusEl) statusEl.textContent = "Syncing with Supabase...";
+
+    const res = await supabaseRpc("ww_list_assignments", {
+      p_class_code: state.classCode,
+      p_pin_hash: state.teacherPinHash
+    });
+
+    if (res.ok && Array.isArray(res.data)) {
+      cloudReady = true;
+      state.savedLinks = res.data.map((row) => ({
+        slug: row.slug,
+        title: row.title,
+        grade: Number(row.grade),
+        lessonId: row.lesson_id === "custom" ? "custom" : Number(row.lesson_id),
+        words: Array.isArray(row.words) ? row.words : [],
+        cloudSynced: true,
+        updatedAt: row.updated_at
+      }));
+      saveState();
+      if (statusEl) statusEl.textContent = "☁️ Cloud Synced (Supabase)";
+    } else {
+      cloudReady = false;
+      if (statusEl) statusEl.textContent = "💾 Local Mode (run supabase-schema.sql for cloud links)";
+    }
+    renderSavedLinks();
+    updateTeacherShareBox();
+  }
+
+  async function copyRichHtmlToClipboard(html, plain, successMsg) {
+    // 1. Try modern ClipboardItem with text/html (pastes as a clickable hyperlink in Gmail/Mail/Outlook)
+    try {
+      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/html": new Blob([html], { type: "text/html" }),
+            "text/plain": new Blob([plain], { type: "text/plain" })
+          })
+        ]);
+        showToast(successMsg);
+        return true;
+      }
+    } catch {
+      // Fall through to rich DOM selection copy
+    }
+
+    // 2. Reliable rich-HTML fallback using a temporary rendered container (works on localhost & Safari!)
+    try {
+      const temp = document.createElement("div");
+      temp.style.position = "fixed";
+      temp.style.left = "-9999px";
+      temp.style.top = "0";
+      temp.style.opacity = "0";
+      temp.innerHTML = html;
+      document.body.appendChild(temp);
+
+      const range = document.createRange();
+      range.selectNodeContents(temp);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const ok = document.execCommand("copy");
+      sel.removeAllRanges();
+      temp.remove();
+
+      if (ok) {
+        showToast(successMsg);
+        return true;
+      }
+    } catch {
+      // Fall through to plain text only as last resort
+    }
+
+    try {
+      await navigator.clipboard.writeText(plain);
+      showToast("Copied email text! 📋");
+      return true;
+    } catch {
+      showToast("Select and copy the email preview box below.");
+      return false;
+    }
+  }
+
+  async function copyRichEmailForAssignment(url, title, words, grade, lessonId) {
+    const linkLabel = lessonId === "custom"
+      ? `Custom Vocabulary List — Wordly Wise Grade ${grade}`
+      : `Lesson ${lessonId} — Wordly Wise Grade ${grade}`;
+    const wordListText = words.map((w) => w.word).join(", ");
+    const html = [
+      `<p>Hi families!</p>`,
+      `<p>Here is this week's vocabulary practice for <strong>${escapeHtml(title)}</strong>:<br/>`,
+      `<a href="${escapeHtml(url)}">${escapeHtml(linkLabel)}</a></p>`,
+      `<p><strong>Words to practice (${words.length}):</strong><br/>${escapeHtml(wordListText)}</p>`,
+      `<p>Students can play Story Fill-In, Right or Silly?, Double Meaning, study flashcards, or print a practice worksheet—no account or login needed!</p>`,
+      `<p>Happy exploring!</p>`
+    ].join("\n");
+    const plain = [
+      "Hi families!",
+      "",
+      `Here is this week's vocabulary practice for ${title}:`,
+      `${linkLabel}: ${url}`,
+      "",
+      `Words to practice (${words.length}):`,
+      wordListText,
+      "",
+      "Students can play Story Fill-In, Right or Silly?, Double Meaning, study flashcards, or print a practice worksheet—no account or login needed!",
+      "",
+      "Happy exploring!"
+    ].join("\n");
+
+    await copyRichHtmlToClipboard(html, plain, `Copied email with clickable "${linkLabel}" hyperlink! 📋`);
+  }
+
+  function renderSavedLinks() {
+    const list = document.getElementById("saved-links-list");
+    const countEl = document.getElementById("saved-links-count");
+    if (!list) return;
+    const links = Array.isArray(state.savedLinks) ? state.savedLinks : [];
+    if (countEl) countEl.textContent = links.length;
+
+    if (links.length === 0) {
+      list.innerHTML = `<p class="muted">No saved links yet! Pick a lesson below, double-check the words, and click <strong>💾 Save Link to My Library</strong> to create your first saved link.</p>`;
+      return;
+    }
+
+    list.innerHTML = "";
+    links.forEach((link) => {
+      const url = getSavedLinkUrl(link);
+      const isEditing = editingSavedSlug === link.slug;
+      const card = document.createElement("div");
+      card.className = `saved-link-card${isEditing ? " editing-now" : ""}`;
+      card.innerHTML = `
+        <div class="saved-link-info">
+          <strong>${escapeHtml(link.title)}</strong>
+          <div class="saved-link-meta">
+            <span class="slug-chip">${link.cloudSynced ? `?a=${escapeHtml(link.slug)}` : `local:${escapeHtml(link.slug)}`}</span>
+            <span>Grade ${link.grade} • ${link.words.length} words</span>
+            ${isEditing ? `<span class="mini-badge">Editing Now</span>` : ""}
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="chip-action btn-sl-copy" type="button">📋 Copy Link</button>
+          <button class="chip-action btn-sl-email" type="button">✉️ Copy Email</button>
+          <button class="chip-action btn-sl-edit" type="button">✏️ Edit</button>
+          <button class="delete-btn btn-sl-del" type="button" title="Delete saved link">🗑️</button>
+        </div>
+      `;
+
+      card.querySelector(".btn-sl-copy").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast(`Copied link for "${link.title}"! 📋`);
+        } catch {
+          showToast("Click Edit to view and copy the link.");
+        }
+      });
+
+      card.querySelector(".btn-sl-email").addEventListener("click", () => {
+        copyRichEmailForAssignment(url, link.title, link.words, link.grade, link.lessonId);
+      });
+
+      card.querySelector(".btn-sl-edit").addEventListener("click", async () => {
+        editingSavedSlug = link.slug;
+        teacherGrade = Number(link.grade);
+        await loadGradeScript(teacherGrade);
+        teacherLessonId = link.lessonId === "custom" ? "custom" : Number(link.lessonId);
+        // Load the saved link's exact words into the teacher editor override
+        if (teacherLessonId !== "custom") {
+          state.lessonOverrides = state.lessonOverrides || {};
+          state.lessonOverrides[getLessonOverrideKey(teacherGrade, teacherLessonId)] = link.words.map((w) => ({ ...w }));
+        }
+        renderTeacherSelectors();
+        document.getElementById("teacher-assign-title").value = link.title;
+        renderTeacherWordsList();
+        renderSavedLinks();
+        showToast(`Loaded "${link.title}" into editor!`);
+      });
+
+      card.querySelector(".btn-sl-del").addEventListener("click", async () => {
+        if (link.cloudSynced && state.classCode && state.teacherPinHash) {
+          await supabaseRpc("ww_delete_assignment", {
+            p_class_code: state.classCode,
+            p_pin_hash: state.teacherPinHash,
+            p_slug: link.slug
+          });
+        }
+        state.savedLinks = state.savedLinks.filter((l) => l.slug !== link.slug);
+        if (editingSavedSlug === link.slug) editingSavedSlug = null;
+        saveState();
+        renderSavedLinks();
+        updateTeacherShareBox();
+        showToast(`Deleted "${link.title}"`);
+      });
+
+      list.appendChild(card);
+    });
+  }
+
   // -------------------- Teacher PIN & Dashboard --------------------
   function hashTeacherPin(pin) {
     const str = `wordly-explorer-tpin-v1:${String(pin).trim()}`;
@@ -1313,18 +1579,16 @@
     return state.teacherPinHash || null;
   }
 
-  function openTeacherPinGate(forceMode = null) {
-    const requiredHash = getRequiredPinHash();
-    const isLinkLocked = Boolean(activeAssignment && activeAssignment.pinHash);
+  function setPinGateTab(mode) {
+    const isLinkLocked = Boolean(activeAssignment) || (window.location.hash || "").startsWith("#assign=") || new URLSearchParams(window.location.search).has("a");
+    if (isLinkLocked && mode === "create") mode = "unlock";
+    pinGateMode = mode;
 
-    if (forceMode === "change") {
-      pinGateMode = "change";
-    } else if (requiredHash) {
-      pinGateMode = "unlock";
-    } else {
-      pinGateMode = "create";
-    }
-
+    const tabs = document.getElementById("pin-mode-tabs");
+    const tabOpen = document.getElementById("tab-teacher-open");
+    const tabNew = document.getElementById("tab-teacher-new");
+    const codeWrap = document.getElementById("class-code-wrap");
+    const codeInput = document.getElementById("teacher-class-code-input");
     const titleEl = document.getElementById("pin-gate-title");
     const subEl = document.getElementById("pin-gate-subtitle");
     const labelEl = document.getElementById("pin-input-label");
@@ -1343,38 +1607,66 @@
     if (resetBox) resetBox.classList.add("hidden");
     errEl.classList.add("hidden");
 
-    if (pinGateMode === "create") {
-      titleEl.textContent = "Create Your Teacher PIN";
-      subEl.textContent = "Pick a 4-digit PIN to protect your Teacher Dashboard and lock assignment links so students can't edit the word list.";
+    if (tabs) tabs.classList.toggle("hidden", isLinkLocked || mode === "change");
+    if (tabOpen) tabOpen.classList.toggle("active", mode === "unlock");
+    if (tabNew) tabNew.classList.toggle("active", mode === "create");
+
+    if (mode === "create") {
+      titleEl.textContent = "Create Your Teacher Class";
+      subEl.textContent = "Get a zero-PII Class Code & 4-digit PIN so you can save multiple lesson links and access them from any computer.";
+      codeWrap.classList.remove("hidden");
+      codeInput.required = true;
+      codeInput.value = generateClassCode();
       labelEl.textContent = "Choose a 4-Digit PIN";
       confirmWrap.classList.remove("hidden");
       confirmInput.required = true;
-      submitBtn.textContent = "Save PIN & Open Teacher Dashboard";
+      submitBtn.textContent = "Create Class & Open Dashboard";
       forgotWrap.classList.add("hidden");
-    } else if (pinGateMode === "change") {
+    } else if (mode === "change") {
       titleEl.textContent = "Change Teacher PIN";
-      subEl.textContent = "Enter a new 4-digit PIN for your Teacher Dashboard.";
+      subEl.textContent = `Enter a new 4-digit PIN for Class ${state.classCode || ""}.`;
+      codeWrap.classList.add("hidden");
+      codeInput.required = false;
       labelEl.textContent = "New 4-Digit PIN";
       confirmWrap.classList.remove("hidden");
       confirmInput.required = true;
       submitBtn.textContent = "Update Teacher PIN";
       forgotWrap.classList.add("hidden");
     } else {
-      titleEl.textContent = "Teacher PIN Required";
+      titleEl.textContent = isLinkLocked ? "Teacher PIN Required" : "Open Teacher Dashboard";
       subEl.textContent = isLinkLocked
-        ? "This homework assignment is locked by your teacher. Enter the 4-digit Teacher PIN to edit or view Teacher Mode."
-        : "Enter your 4-digit Teacher PIN to assign lessons and edit word lists.";
+        ? "This homework assignment is locked by your teacher. Enter the Class Code & 4-digit Teacher PIN to edit."
+        : "Enter your Class Code & 4-digit Teacher PIN to manage your saved assignment links.";
+      codeWrap.classList.remove("hidden");
+      codeInput.required = true;
+      codeInput.value = isLinkLocked ? "" : (state.classCode || "");
       labelEl.textContent = "4-Digit Teacher PIN";
       confirmWrap.classList.add("hidden");
       confirmInput.required = false;
       submitBtn.textContent = "Unlock Teacher Dashboard";
-      // NEVER show Forgot PIN on any student assignment link!
-      const isOnStudentLink = Boolean(activeAssignment) || (window.location.hash || "").startsWith("#assign=");
-      forgotWrap.classList.toggle("hidden", isLinkLocked || isOnStudentLink);
+      forgotWrap.classList.toggle("hidden", isLinkLocked || !state.teacherPinHash);
     }
+  }
 
+  function openTeacherPinGate(forceMode = null) {
+    const isOnStudentLink = Boolean(activeAssignment) || (window.location.hash || "").startsWith("#assign=") || new URLSearchParams(window.location.search).has("a");
+    let targetMode;
+    if (forceMode) {
+      targetMode = forceMode;
+    } else if (isOnStudentLink || state.teacherPinHash) {
+      targetMode = "unlock";
+    } else {
+      targetMode = "create";
+    }
+    setPinGateTab(targetMode);
     showScreen("screen-teacher-gate");
-    setTimeout(() => pinInput.focus(), 80);
+    setTimeout(() => {
+      const codeInput = document.getElementById("teacher-class-code-input");
+      const pinInput = document.getElementById("teacher-pin-input");
+      if (targetMode === "unlock" && codeInput && codeInput.value) pinInput.focus();
+      else if (codeInput && !codeInput.closest(".hidden")) codeInput.focus();
+      else pinInput.focus();
+    }, 80);
   }
 
   function requestTeacherAccess(gradeOverride = null, lessonOverride = null) {
@@ -1449,6 +1741,15 @@
     const { words, isEdited } = getTeacherLessonWords();
     const titleInput = document.getElementById("teacher-assign-title");
     const title = (titleInput && titleInput.value.trim()) || getDefaultAssignmentTitle();
+    const baseUrl = `${window.location.origin}${window.location.pathname}`;
+
+    // If this assignment is saved in the library with cloud sync, use its short ?a= link!
+    if (editingSavedSlug) {
+      const saved = (state.savedLinks || []).find((l) => l.slug === editingSavedSlug);
+      if (saved && saved.cloudSynced) {
+        return { url: `${baseUrl}?a=${encodeURIComponent(saved.slug)}`, title, words, isEdited };
+      }
+    }
 
     const payload = { v: 1, g: teacherGrade, l: teacherLessonId, t: title };
     if (state.teacherPinHash) {
@@ -1464,7 +1765,6 @@
       });
     }
 
-    const baseUrl = `${window.location.origin}${window.location.pathname}`;
     const url = `${baseUrl}#assign=${encodeAssignmentPayload(payload)}`;
     return { url, title, words, isEdited };
   }
@@ -1510,12 +1810,18 @@
     const urlInput = document.getElementById("teacher-share-url");
     const statusBadge = document.getElementById("teacher-edit-status");
     const emailPreview = document.getElementById("teacher-email-preview");
+    const saveBtn = document.getElementById("btn-save-assignment-link");
 
     if (urlInput) urlInput.value = url;
+    if (saveBtn) {
+      saveBtn.textContent = editingSavedSlug ? "💾 Update Saved Link" : "💾 Save Link to My Library";
+    }
     if (statusBadge) {
-      statusBadge.textContent = isEdited
-        ? `✏️ Custom Edited (${words.length} words)`
-        : `✓ Standard Book ${teacherGrade} (${words.length} words)`;
+      statusBadge.textContent = editingSavedSlug
+        ? `🔗 Saved Link (${words.length} words)`
+        : isEdited
+          ? `✏️ Custom Edited (${words.length} words)`
+          : `✓ Standard Book ${teacherGrade} (${words.length} words)`;
     }
 
     const { html } = buildParentEmailContent(url, title, words);
@@ -1539,12 +1845,17 @@
       teacherLessonId = lessons.length ? lessons[0].id : 1;
     }
 
+    const codeDisp = document.getElementById("teacher-class-code-display");
+    if (codeDisp) codeDisp.textContent = state.classCode || "LOCAL";
+
     renderTeacherSelectors();
     const titleInput = document.getElementById("teacher-assign-title");
-    if (titleInput) titleInput.value = getDefaultAssignmentTitle();
+    if (titleInput && !editingSavedSlug) titleInput.value = getDefaultAssignmentTitle();
     renderTeacherWordsList();
+    renderSavedLinks();
     updateTeacherShareBox();
     showScreen("screen-teacher");
+    syncSavedLinksFromCloud();
   }
 
   function renderTeacherSelectors() {
@@ -1678,7 +1989,48 @@
       .join("");
   }
 
-  async function applyAssignmentFromHash() {
+  async function applyAssignmentFromUrl() {
+    // 1. Check short Supabase link (?a=slug)
+    const slug = new URLSearchParams(window.location.search).get("a");
+    if (slug) {
+      let row = null;
+      const res = await supabaseRpc("ww_get_assignment", { p_slug: slug });
+      if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+        row = res.data[0];
+      } else {
+        // Fallback to local savedLinks if testing on same browser
+        const local = (state.savedLinks || []).find((l) => l.slug === slug);
+        if (local) row = { slug: local.slug, title: local.title, grade: local.grade, lesson_id: String(local.lessonId), words: local.words };
+      }
+
+      if (row && Array.isArray(row.words) && row.words.length > 0) {
+        const g = Number(row.grade) || 3;
+        try {
+          await loadGradeScript(g);
+          state.grade = g;
+        } catch {
+          // keep default
+        }
+        activeAssignment = {
+          slug: row.slug,
+          title: row.title,
+          grade: g,
+          lessonId: row.lesson_id === "custom" ? "custom" : Number(row.lesson_id),
+          pinHash: "cloud-locked",
+          fromCloud: true,
+          words: row.words
+        };
+        teacherUnlocked = false;
+        renderHeader();
+        renderAssignmentBanner();
+        showScreen("screen-home");
+        return true;
+      } else {
+        showToast("Assignment link not found or was removed by your teacher.");
+      }
+    }
+
+    // 2. Fallback to #assign=... hash links
     const hash = window.location.hash || "";
     if (!hash.startsWith("#assign=")) return false;
     const raw = hash.slice("#assign=".length);
@@ -1722,7 +2074,6 @@
       pinHash: data.ph || null,
       words
     };
-    // Lock Teacher Mode when opening an assignment link so students can't edit!
     if (activeAssignment.pinHash && state.teacherPinHash !== activeAssignment.pinHash) {
       teacherUnlocked = false;
     }
@@ -2414,9 +2765,9 @@
     renderHeader();
     renderGradeDropdown();
     renderLessonGrid();
-    await applyAssignmentFromHash();
+    await applyAssignmentFromUrl();
     window.addEventListener("hashchange", () => {
-      applyAssignmentFromHash();
+      applyAssignmentFromUrl();
     });
 
     // Interactive Hero Companion high-five (works on both the owl avatar and the speech bubble!)
@@ -2481,9 +2832,13 @@
       requestTeacherAccess(state.grade, selected || 1);
     });
 
-    // Teacher PIN Form
-    document.getElementById("teacher-pin-form").addEventListener("submit", (e) => {
+    // Teacher PIN Gate Tabs & Form
+    document.getElementById("tab-teacher-open").addEventListener("click", () => setPinGateTab("unlock"));
+    document.getElementById("tab-teacher-new").addEventListener("click", () => setPinGateTab("create"));
+
+    document.getElementById("teacher-pin-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const classCode = (document.getElementById("teacher-class-code-input").value || "").trim().toUpperCase();
       const pin = document.getElementById("teacher-pin-input").value.trim();
       const confirm = document.getElementById("teacher-pin-confirm").value.trim();
       const errEl = document.getElementById("pin-error-msg");
@@ -2494,29 +2849,86 @@
         return;
       }
 
-      if (pinGateMode === "create" || pinGateMode === "change") {
+      const pinHash = hashTeacherPin(pin);
+
+      if (pinGateMode === "create") {
+        if (classCode.length < 3) {
+          errEl.textContent = "Please enter a Class Code (at least 3 characters, e.g. OWL-482).";
+          errEl.classList.remove("hidden");
+          return;
+        }
         if (pin !== confirm) {
           errEl.textContent = "Those two PINs don't match—try again!";
           errEl.classList.remove("hidden");
           return;
         }
-        state.teacherPinHash = hashTeacherPin(pin);
+        const reg = await supabaseRpc("ww_register_classroom", {
+          p_class_code: classCode,
+          p_pin_hash: pinHash
+        });
+        if (reg.ok && reg.data && reg.data.error === "class_code_taken") {
+          errEl.textContent = `Class Code "${classCode}" is already taken—try another one!`;
+          errEl.classList.remove("hidden");
+          return;
+        }
+        cloudReady = Boolean(reg.ok && reg.data && reg.data.ok);
+        state.classCode = classCode;
+        state.teacherPinHash = pinHash;
         teacherUnlocked = true;
         saveState();
         errEl.classList.add("hidden");
-        showToast(pinGateMode === "create" ? "Teacher PIN saved! 🔐" : "Teacher PIN updated! 🔑");
+        showToast(`Class ${classCode} created! 🔐`);
+        openTeacherDashboard(teacherGrade, teacherLessonId);
+      } else if (pinGateMode === "change") {
+        if (pin !== confirm) {
+          errEl.textContent = "Those two PINs don't match—try again!";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (state.classCode && state.teacherPinHash) {
+          await supabaseRpc("ww_update_pin", {
+            p_class_code: state.classCode,
+            p_old_pin_hash: state.teacherPinHash,
+            p_new_pin_hash: pinHash
+          });
+        }
+        state.teacherPinHash = pinHash;
+        saveState();
+        errEl.classList.add("hidden");
+        showToast("Teacher PIN updated! 🔑");
         openTeacherDashboard(teacherGrade, teacherLessonId);
       } else {
-        const requiredHash = getRequiredPinHash();
-        if (hashTeacherPin(pin) !== requiredHash) {
-          errEl.textContent = "Incorrect Teacher PIN. Please try again.";
+        if (classCode.length < 3) {
+          errEl.textContent = "Please enter your Class Code.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        let verified = false;
+        const cloudCheck = await supabaseRpc("ww_verify_classroom", {
+          p_class_code: classCode,
+          p_pin_hash: pinHash
+        });
+        if (cloudCheck.ok) {
+          verified = Boolean(cloudCheck.data === true);
+          cloudReady = true;
+        } else {
+          // Offline / SQL-not-yet-run local fallback
+          const requiredHash = getRequiredPinHash();
+          verified = Boolean(requiredHash && pinHash === requiredHash && (!state.classCode || state.classCode === classCode));
+        }
+
+        if (!verified) {
+          errEl.textContent = "Incorrect Class Code or Teacher PIN. Please try again.";
           errEl.classList.remove("hidden");
           document.getElementById("teacher-pin-input").value = "";
           return;
         }
+        state.classCode = classCode;
+        state.teacherPinHash = pinHash;
         teacherUnlocked = true;
+        saveState();
         errEl.classList.add("hidden");
-        showToast("Teacher Dashboard unlocked! 👩‍🏫");
+        showToast(`Unlocked Class ${classCode}! 👩‍🏫`);
         const targetGrade = activeAssignment ? activeAssignment.grade : state.grade;
         const targetLesson = activeAssignment ? activeAssignment.lessonId : (state.selectedLessons.find((id) => id !== "custom") || 1);
         openTeacherDashboard(targetGrade, targetLesson);
@@ -2524,7 +2936,7 @@
     });
 
     document.getElementById("btn-forgot-pin").addEventListener("click", () => {
-      if (activeAssignment || (window.location.hash || "").startsWith("#assign=")) return;
+      if (activeAssignment || (window.location.hash || "").startsWith("#assign=") || new URLSearchParams(window.location.search).has("a")) return;
       const box = document.getElementById("pin-reset-box");
       if (box) {
         box.classList.toggle("hidden");
@@ -2534,7 +2946,7 @@
     });
 
     document.getElementById("btn-confirm-reset-pin").addEventListener("click", () => {
-      if (activeAssignment || (window.location.hash || "").startsWith("#assign=")) return;
+      if (activeAssignment || (window.location.hash || "").startsWith("#assign=") || new URLSearchParams(window.location.search).has("a")) return;
       const inp = document.getElementById("pin-reset-confirm-input");
       const val = (inp ? inp.value : "").trim().toUpperCase();
       if (val !== "RESET") {
@@ -2543,11 +2955,71 @@
         errEl.classList.remove("hidden");
         return;
       }
+      state.classCode = null;
       state.teacherPinHash = null;
       teacherUnlocked = false;
       saveState();
-      showToast("Local PIN cleared—choose a new 4-digit Teacher PIN.");
+      showToast("Local Class Code & PIN cleared.");
       openTeacherPinGate("create");
+    });
+
+    // Teacher Saved Links Library Controls
+    document.getElementById("btn-refresh-saved-links").addEventListener("click", async () => {
+      await syncSavedLinksFromCloud();
+      showToast(cloudReady ? "Synced saved links from Supabase! ☁️" : "Refreshed local saved links.");
+    });
+
+    document.getElementById("btn-new-assignment").addEventListener("click", () => {
+      editingSavedSlug = null;
+      document.getElementById("teacher-assign-title").value = getDefaultAssignmentTitle();
+      renderSavedLinks();
+      updateTeacherShareBox();
+      showToast("Ready to create a new assignment link!");
+    });
+
+    document.getElementById("btn-save-assignment-link").addEventListener("click", async () => {
+      const { title, words } = buildTeacherShareUrl();
+      if (words.length === 0) {
+        showToast("Add at least 1 word before saving a link!");
+        return;
+      }
+      const slug = editingSavedSlug || generateShortSlug(teacherGrade, teacherLessonId);
+      let synced = false;
+
+      if (state.classCode && state.teacherPinHash) {
+        const res = await supabaseRpc("ww_save_assignment", {
+          p_class_code: state.classCode,
+          p_pin_hash: state.teacherPinHash,
+          p_slug: slug,
+          p_title: title,
+          p_grade: Number(teacherGrade),
+          p_lesson_id: String(teacherLessonId),
+          p_words: words
+        });
+        synced = Boolean(res.ok && res.data && res.data.ok);
+        if (synced) cloudReady = true;
+      }
+
+      const record = {
+        slug,
+        title,
+        grade: Number(teacherGrade),
+        lessonId: teacherLessonId,
+        words: words.map((w) => ({ ...w })),
+        cloudSynced: synced,
+        updatedAt: new Date().toISOString()
+      };
+
+      state.savedLinks = Array.isArray(state.savedLinks) ? state.savedLinks : [];
+      const existingIdx = state.savedLinks.findIndex((l) => l.slug === slug);
+      if (existingIdx >= 0) state.savedLinks[existingIdx] = record;
+      else state.savedLinks.unshift(record);
+
+      editingSavedSlug = slug;
+      saveState();
+      renderSavedLinks();
+      updateTeacherShareBox();
+      showToast(synced ? `Saved short cloud link ?a=${slug}! ☁️` : `Saved link to library! 💾`);
     });
 
     document.getElementById("btn-lock-teacher").addEventListener("click", () => {
@@ -2815,33 +3287,8 @@
 
     document.getElementById("btn-copy-email-text").addEventListener("click", async () => {
       const { url, title, words } = buildTeacherShareUrl();
-      const { html, plain } = buildParentEmailContent(url, title, words);
-      try {
-        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
-          const item = new ClipboardItem({
-            "text/html": new Blob([html], { type: "text/html" }),
-            "text/plain": new Blob([plain], { type: "text/plain" })
-          });
-          await navigator.clipboard.write([item]);
-          showToast("Copied email with clickable hyperlink! Paste into Gmail or Mail 📋");
-          return;
-        }
-      } catch {
-        // Fall through to rich DOM selection copy
-      }
-      try {
-        const previewEl = document.getElementById("teacher-email-preview");
-        const range = document.createRange();
-        range.selectNodeContents(previewEl);
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
-        document.execCommand("copy");
-        sel.removeAllRanges();
-        showToast("Copied email with clickable hyperlink! 📋");
-      } catch {
-        showToast("Select and copy the email preview above.");
-      }
+      const { html, plain, linkLabel } = buildParentEmailContent(url, title, words);
+      await copyRichHtmlToClipboard(html, plain, `Copied email with clickable "${linkLabel}" hyperlink! 📋`);
     });
 
     document.getElementById("btn-preview-student").addEventListener("click", () => {
