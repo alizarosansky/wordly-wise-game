@@ -594,6 +594,11 @@
   }
 
   function toggleGradeDropdown() {
+    // When locked into a teacher's assigned homework link, keep students on that assignment
+    if (activeAssignment && !teacherUnlocked) {
+      showScreen("screen-home");
+      return;
+    }
     const menu = document.getElementById("grade-dropdown");
     const btn = document.getElementById("brand-btn");
     const isOpen = !menu.classList.contains("hidden");
@@ -2548,15 +2553,6 @@
       currentWorksheet = buildWorksheetData();
       renderWorksheetPreview();
       showScreen("screen-print");
-    });
-    document.getElementById("btn-exit-assignment").addEventListener("click", () => {
-      activeAssignment = null;
-      if (window.location.hash.startsWith("#assign=")) {
-        history.replaceState(null, "", window.location.pathname);
-      }
-      renderAssignmentBanner();
-      renderLessonGrid();
-      showToast("Exited assignment—browse any grade & lesson!");
     });
 
     document.querySelectorAll("[data-go-home]").forEach((btn) => {
