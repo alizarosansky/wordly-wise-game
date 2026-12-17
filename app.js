@@ -1331,12 +1331,16 @@
     const confirmWrap = document.getElementById("pin-confirm-wrap");
     const submitBtn = document.getElementById("btn-pin-submit");
     const forgotWrap = document.getElementById("pin-forgot-wrap");
+    const resetBox = document.getElementById("pin-reset-box");
+    const resetInput = document.getElementById("pin-reset-confirm-input");
     const errEl = document.getElementById("pin-error-msg");
     const pinInput = document.getElementById("teacher-pin-input");
     const confirmInput = document.getElementById("teacher-pin-confirm");
 
     pinInput.value = "";
     confirmInput.value = "";
+    if (resetInput) resetInput.value = "";
+    if (resetBox) resetBox.classList.add("hidden");
     errEl.classList.add("hidden");
 
     if (pinGateMode === "create") {
@@ -1364,8 +1368,9 @@
       confirmWrap.classList.add("hidden");
       confirmInput.required = false;
       submitBtn.textContent = "Unlock Teacher Dashboard";
-      // Never allow PIN reset while viewing a teacher-locked student assignment link!
-      forgotWrap.classList.toggle("hidden", isLinkLocked);
+      // NEVER show Forgot PIN on any student assignment link!
+      const isOnStudentLink = Boolean(activeAssignment) || (window.location.hash || "").startsWith("#assign=");
+      forgotWrap.classList.toggle("hidden", isLinkLocked || isOnStudentLink);
     }
 
     showScreen("screen-teacher-gate");
@@ -2519,7 +2524,25 @@
     });
 
     document.getElementById("btn-forgot-pin").addEventListener("click", () => {
-      if (activeAssignment && activeAssignment.pinHash) return;
+      if (activeAssignment || (window.location.hash || "").startsWith("#assign=")) return;
+      const box = document.getElementById("pin-reset-box");
+      if (box) {
+        box.classList.toggle("hidden");
+        const inp = document.getElementById("pin-reset-confirm-input");
+        if (inp && !box.classList.contains("hidden")) inp.focus();
+      }
+    });
+
+    document.getElementById("btn-confirm-reset-pin").addEventListener("click", () => {
+      if (activeAssignment || (window.location.hash || "").startsWith("#assign=")) return;
+      const inp = document.getElementById("pin-reset-confirm-input");
+      const val = (inp ? inp.value : "").trim().toUpperCase();
+      if (val !== "RESET") {
+        const errEl = document.getElementById("pin-error-msg");
+        errEl.textContent = 'Type "RESET" in the box below to clear your local PIN.';
+        errEl.classList.remove("hidden");
+        return;
+      }
       state.teacherPinHash = null;
       teacherUnlocked = false;
       saveState();
