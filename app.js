@@ -147,13 +147,18 @@
     unlockedBadges: [],
     lessonStars: {}, // lessonId -> stars earned
     lessonOverrides: {}, // "g3_1" -> custom array of word objects
+    teacherPinHash: null, // salted hash of 4-digit teacher PIN
     customWords: []
   };
 
   let state = loadState();
   let currentRound = null;
   let currentWorksheet = null;
-  let editingLessonId = null;
+  let teacherGrade = state.grade || 3;
+  let teacherLessonId = 1;
+  let teacherUnlocked = false;
+  let pinGateMode = "unlock"; // "create" | "unlock" | "change"
+  let activeAssignment = null; // { title, grade, lessonId, words, pinHash }
   let audioCtx = null;
   const loadedGradeScripts = { 3: true };
   // Session memory to prevent repeating the same words & sentences across rounds
@@ -432,6 +437,13 @@
   }
 
   function getSelectedWords() {
+    if (activeAssignment && Array.isArray(activeAssignment.words) && activeAssignment.words.length > 0) {
+      return activeAssignment.words.map((w) => ({
+        ...w,
+        lessonId: activeAssignment.lessonId || "assigned",
+        lessonTitle: activeAssignment.title || `Grade ${activeAssignment.grade} Assignment`
+      }));
+    }
     const words = [];
     getCurrentLessons().forEach((lesson) => {
       if (state.selectedLessons.includes(lesson.id)) {
@@ -459,10 +471,29 @@
   }
 
   // -------------------- Navigation & Top Bar --------------------
+  function updateRoleSwitcher(screenId) {
+    const isTeacher = screenId === "screen-teacher" || screenId === "screen-teacher-gate";
+    const sBtn = document.getElementById("btn-mode-student");
+    const tBtn = document.getElementById("btn-mode-teacher");
+    const statsWrap = document.getElementById("student-topbar-stats");
+    if (sBtn) {
+      sBtn.classList.toggle("active", !isTeacher);
+      sBtn.setAttribute("aria-selected", !isTeacher ? "true" : "false");
+    }
+    if (tBtn) {
+      tBtn.classList.toggle("active", isTeacher);
+      tBtn.setAttribute("aria-selected", isTeacher ? "true" : "false");
+    }
+    if (statsWrap) {
+      statsWrap.style.visibility = isTeacher ? "hidden" : "visible";
+    }
+  }
+
   function showScreen(id) {
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
     const target = document.getElementById(id);
     if (target) target.classList.add("active");
+    updateRoleSwitcher(id);
     window.speechSynthesis && window.speechSynthesis.cancel();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -596,9 +627,6 @@
       const selected = state.selectedLessons.includes(lesson.id);
       const earned = state.lessonStars[getLessonStarKey(lesson.id)] || 0;
       const wordCount = lesson.words ? lesson.words.length : 10;
-      const wrap = document.createElement("div");
-      wrap.className = "lesson-chip-wrap";
-
       const btn = document.createElement("button");
       btn.className = `lesson-chip${selected ? " selected" : ""}`;
       btn.type = "button";
@@ -606,27 +634,13 @@
         <span class="l-icon">${lesson.icon}</span>
         <span class="l-meta">
           <span class="l-title">${escapeHtml(lesson.title)}</span>
-          <span class="l-sub">${wordCount} word${wordCount === 1 ? "" : "s"}${lesson.isEdited ? " • edited" : ""}${earned > 0 ? ` • ⭐ ${earned}` : ""}</span>
+          <span class="l-sub">${wordCount} word${wordCount === 1 ? "" : "s"}${lesson.isEdited ? " • teacher edited" : ""}${earned > 0 ? ` • ⭐ ${earned}` : ""}</span>
         </span>
       `;
       btn.addEventListener("click", () => {
         toggleLesson(lesson.id);
       });
-
-      const editDot = document.createElement("button");
-      editDot.className = "lesson-edit-dot";
-      editDot.type = "button";
-      editDot.title = `Edit words in ${lesson.title}`;
-      editDot.setAttribute("aria-label", `Edit words in ${lesson.title}`);
-      editDot.textContent = "✏️";
-      editDot.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openLessonEditor(lesson.id);
-      });
-
-      wrap.appendChild(btn);
-      wrap.appendChild(editDot);
-      grid.appendChild(wrap);
+      grid.appendChild(btn);
     });
 
     // Add Custom Words chip if any exist
@@ -1273,44 +1287,288 @@
     });
   }
 
-  // -------------------- Lesson Editor --------------------
-  function openLessonEditor(lessonId) {
-    editingLessonId = lessonId;
-    renderLessonEditor();
-    showScreen("screen-lesson-editor");
+  // -------------------- Teacher PIN & Dashboard --------------------
+  function hashTeacherPin(pin) {
+    const str = `wordly-explorer-tpin-v1:${String(pin).trim()}`;
+    let h1 = 0x811c9dc5;
+    let h2 = 0x9e3779b9;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+    }
+    return `${h1.toString(16).padStart(8, "0")}${h2.toString(16).padStart(8, "0")}`;
   }
 
-  function ensureLessonOverrideCopy(lessonId) {
+  function getRequiredPinHash() {
+    // If opened via a Teacher Assignment Link with a PIN lock, ALWAYS enforce the link's PIN!
+    if (activeAssignment && activeAssignment.pinHash) {
+      return activeAssignment.pinHash;
+    }
+    return state.teacherPinHash || null;
+  }
+
+  function openTeacherPinGate(forceMode = null) {
+    const requiredHash = getRequiredPinHash();
+    const isLinkLocked = Boolean(activeAssignment && activeAssignment.pinHash);
+
+    if (forceMode === "change") {
+      pinGateMode = "change";
+    } else if (requiredHash) {
+      pinGateMode = "unlock";
+    } else {
+      pinGateMode = "create";
+    }
+
+    const titleEl = document.getElementById("pin-gate-title");
+    const subEl = document.getElementById("pin-gate-subtitle");
+    const labelEl = document.getElementById("pin-input-label");
+    const confirmWrap = document.getElementById("pin-confirm-wrap");
+    const submitBtn = document.getElementById("btn-pin-submit");
+    const forgotWrap = document.getElementById("pin-forgot-wrap");
+    const errEl = document.getElementById("pin-error-msg");
+    const pinInput = document.getElementById("teacher-pin-input");
+    const confirmInput = document.getElementById("teacher-pin-confirm");
+
+    pinInput.value = "";
+    confirmInput.value = "";
+    errEl.classList.add("hidden");
+
+    if (pinGateMode === "create") {
+      titleEl.textContent = "Create Your Teacher PIN";
+      subEl.textContent = "Pick a 4-digit PIN to protect your Teacher Dashboard and lock assignment links so students can't edit the word list.";
+      labelEl.textContent = "Choose a 4-Digit PIN";
+      confirmWrap.classList.remove("hidden");
+      confirmInput.required = true;
+      submitBtn.textContent = "Save PIN & Open Teacher Dashboard";
+      forgotWrap.classList.add("hidden");
+    } else if (pinGateMode === "change") {
+      titleEl.textContent = "Change Teacher PIN";
+      subEl.textContent = "Enter a new 4-digit PIN for your Teacher Dashboard.";
+      labelEl.textContent = "New 4-Digit PIN";
+      confirmWrap.classList.remove("hidden");
+      confirmInput.required = true;
+      submitBtn.textContent = "Update Teacher PIN";
+      forgotWrap.classList.add("hidden");
+    } else {
+      titleEl.textContent = "Teacher PIN Required";
+      subEl.textContent = isLinkLocked
+        ? "This homework assignment is locked by your teacher. Enter the 4-digit Teacher PIN to edit or view Teacher Mode."
+        : "Enter your 4-digit Teacher PIN to assign lessons and edit word lists.";
+      labelEl.textContent = "4-Digit Teacher PIN";
+      confirmWrap.classList.add("hidden");
+      confirmInput.required = false;
+      submitBtn.textContent = "Unlock Teacher Dashboard";
+      // Never allow PIN reset while viewing a teacher-locked student assignment link!
+      forgotWrap.classList.toggle("hidden", isLinkLocked);
+    }
+
+    showScreen("screen-teacher-gate");
+    setTimeout(() => pinInput.focus(), 80);
+  }
+
+  function requestTeacherAccess(gradeOverride = null, lessonOverride = null) {
+    const isLinkLocked = Boolean(activeAssignment && activeAssignment.pinHash);
+    if (teacherUnlocked && !isLinkLocked) {
+      openTeacherDashboard(gradeOverride, lessonOverride);
+      return;
+    }
+    if (teacherUnlocked && isLinkLocked && state.teacherPinHash === activeAssignment.pinHash) {
+      openTeacherDashboard(gradeOverride, lessonOverride);
+      return;
+    }
+    openTeacherPinGate();
+  }
+
+  function encodeAssignmentPayload(obj) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let binary = "";
+    bytes.forEach((b) => { binary += String.fromCharCode(b); });
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeAssignmentPayload(str) {
+    try {
+      const b64 = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const json = new TextDecoder().decode(bytes);
+      return JSON.parse(json);
+    } catch {
+      return null;
+    }
+  }
+
+  function getLessonsForGradeRaw(grade) {
+    window.WW_GRADES = window.WW_GRADES || {};
+    return window.WW_GRADES[grade] || [];
+  }
+
+  function getTeacherLessonWords() {
+    const key = getLessonOverrideKey(teacherGrade, teacherLessonId);
+    if (state.lessonOverrides && Array.isArray(state.lessonOverrides[key])) {
+      return { words: state.lessonOverrides[key], isEdited: true };
+    }
+    if (teacherLessonId === "custom") {
+      return { words: state.customWords, isEdited: true };
+    }
+    const raw = getLessonsForGradeRaw(teacherGrade).find((l) => l.id === teacherLessonId);
+    return { words: raw ? raw.words : [], isEdited: false };
+  }
+
+  function ensureTeacherOverrideCopy() {
+    if (teacherLessonId === "custom") return state.customWords;
     state.lessonOverrides = state.lessonOverrides || {};
-    const key = getLessonOverrideKey(state.grade, lessonId);
+    const key = getLessonOverrideKey(teacherGrade, teacherLessonId);
     if (!Array.isArray(state.lessonOverrides[key])) {
-      const orig = getRawCurrentLessons().find((l) => l.id === lessonId);
+      const orig = getLessonsForGradeRaw(teacherGrade).find((l) => l.id === teacherLessonId);
       state.lessonOverrides[key] = orig ? orig.words.map((w) => ({ ...w })) : [];
     }
     return state.lessonOverrides[key];
   }
 
-  function renderLessonEditor() {
-    const lesson = getCurrentLessons().find((l) => l.id === editingLessonId);
-    if (!lesson) return;
-    document.getElementById("editor-heading").textContent = `🛠️ Grade ${state.grade} • ${lesson.title}`;
-    document.getElementById("editor-word-count").textContent = lesson.words.length;
+  function getDefaultAssignmentTitle() {
+    if (teacherLessonId === "custom") return `Grade ${teacherGrade} • Custom Vocabulary List`;
+    const lesson = getLessonsForGradeRaw(teacherGrade).find((l) => l.id === teacherLessonId);
+    return lesson ? `Grade ${teacherGrade} • ${lesson.title}` : `Grade ${teacherGrade} • Lesson ${teacherLessonId}`;
+  }
 
-    const list = document.getElementById("editor-words-list");
+  function buildTeacherShareUrl() {
+    const { words, isEdited } = getTeacherLessonWords();
+    const titleInput = document.getElementById("teacher-assign-title");
+    const title = (titleInput && titleInput.value.trim()) || getDefaultAssignmentTitle();
+
+    const payload = { v: 1, g: teacherGrade, l: teacherLessonId, t: title };
+    if (state.teacherPinHash) {
+      payload.ph = state.teacherPinHash;
+    }
+    if (isEdited || teacherLessonId === "custom") {
+      payload.w = words.map((w) => {
+        const item = { w: w.word, p: w.pos, d: w.def, b: w.blank, r: w.right, s: w.silly || "" };
+        if (w.sillyWhy) item.y = w.sillyWhy;
+        if (w.def2) item.d2 = w.def2;
+        if (w.blank2) item.b2 = w.blank2;
+        return item;
+      });
+    }
+
+    const baseUrl = `${window.location.origin}${window.location.pathname}`;
+    const url = `${baseUrl}#assign=${encodeAssignmentPayload(payload)}`;
+    return { url, title, words, isEdited };
+  }
+
+  function getFriendlyLinkLabel() {
+    if (teacherLessonId === "custom") {
+      return `Custom Vocabulary List — Wordly Wise Grade ${teacherGrade}`;
+    }
+    return `Lesson ${teacherLessonId} — Wordly Wise Grade ${teacherGrade}`;
+  }
+
+  function buildParentEmailContent(url, title, words) {
+    const linkLabel = getFriendlyLinkLabel();
+    const wordListText = words.map((w) => w.word).join(", ");
+    const html = [
+      `<p>Hi families!</p>`,
+      `<p>Here is this week's vocabulary practice for <strong>${escapeHtml(title)}</strong>:<br/>`,
+      `<a href="${escapeHtml(url)}">${escapeHtml(linkLabel)}</a></p>`,
+      `<p><strong>Words to practice (${words.length}):</strong><br/>${escapeHtml(wordListText)}</p>`,
+      `<p>Students can play Story Fill-In, Right or Silly?, Double Meaning, study flashcards, or print a practice worksheet—no account or login needed!</p>`,
+      `<p>Happy exploring!</p>`
+    ].join("\n");
+
+    const plain = [
+      "Hi families!",
+      "",
+      `Here is this week's vocabulary practice for ${title}:`,
+      `${linkLabel}: ${url}`,
+      "",
+      `Words to practice (${words.length}):`,
+      wordListText,
+      "",
+      "Students can play Story Fill-In, Right or Silly?, Double Meaning, study flashcards, or print a practice worksheet—no account or login needed!",
+      "",
+      "Happy exploring!"
+    ].join("\n");
+
+    return { html, plain, linkLabel };
+  }
+
+  function updateTeacherShareBox() {
+    const { url, title, words, isEdited } = buildTeacherShareUrl();
+    const urlInput = document.getElementById("teacher-share-url");
+    const statusBadge = document.getElementById("teacher-edit-status");
+    const emailPreview = document.getElementById("teacher-email-preview");
+
+    if (urlInput) urlInput.value = url;
+    if (statusBadge) {
+      statusBadge.textContent = isEdited
+        ? `✏️ Custom Edited (${words.length} words)`
+        : `✓ Standard Book ${teacherGrade} (${words.length} words)`;
+    }
+
+    const { html } = buildParentEmailContent(url, title, words);
+    if (emailPreview) emailPreview.innerHTML = html;
+  }
+
+  async function openTeacherDashboard(gradeOverride = null, lessonOverride = null) {
+    if (gradeOverride !== null) teacherGrade = Number(gradeOverride);
+    else teacherGrade = state.grade || 3;
+
+    try {
+      await loadGradeScript(teacherGrade);
+    } catch {
+      teacherGrade = 3;
+    }
+
+    const lessons = getLessonsForGradeRaw(teacherGrade);
+    if (lessonOverride !== null) {
+      teacherLessonId = lessonOverride;
+    } else if (teacherLessonId !== "custom" && !lessons.some((l) => l.id === teacherLessonId)) {
+      teacherLessonId = lessons.length ? lessons[0].id : 1;
+    }
+
+    renderTeacherSelectors();
+    const titleInput = document.getElementById("teacher-assign-title");
+    if (titleInput) titleInput.value = getDefaultAssignmentTitle();
+    renderTeacherWordsList();
+    updateTeacherShareBox();
+    showScreen("screen-teacher");
+  }
+
+  function renderTeacherSelectors() {
+    const gradeSel = document.getElementById("teacher-grade-select");
+    const lessonSel = document.getElementById("teacher-lesson-select");
+    if (gradeSel) gradeSel.value = String(teacherGrade);
+    if (!lessonSel) return;
+
+    const lessons = getLessonsForGradeRaw(teacherGrade);
+    lessonSel.innerHTML = lessons
+      .map((l) => `<option value="${l.id}" ${l.id === teacherLessonId ? "selected" : ""}>${escapeHtml(l.title)}</option>`)
+      .join("") +
+      `<option value="custom" ${teacherLessonId === "custom" ? "selected" : ""}>✏️ Custom Word List (${state.customWords.length} words)</option>`;
+  }
+
+  function renderTeacherWordsList() {
+    const { words } = getTeacherLessonWords();
+    document.getElementById("teacher-word-count").textContent = words.length;
+    const list = document.getElementById("teacher-words-list");
     list.innerHTML = "";
 
-    if (lesson.words.length === 0) {
-      list.innerHTML = `<p class="muted">No words in this lesson. Add one above or click "Reset to Default"!</p>`;
+    if (words.length === 0) {
+      list.innerHTML = `<p class="muted">No words in this list yet. Click <strong>+ Add a Word</strong> above or upload a CSV/TXT list!</p>`;
+      updateTeacherShareBox();
       return;
     }
 
-    lesson.words.forEach((w, idx) => {
+    words.forEach((w, idx) => {
       const card = document.createElement("div");
       card.className = "editor-word-card";
       card.innerHTML = `
         <div class="editor-word-head">
           <div>
-            <strong>${escapeHtml(w.word)}</strong> <span class="pos-tag">${escapeHtml(w.pos)}</span>
+            <strong>${idx + 1}. ${escapeHtml(w.word)}</strong> <span class="pos-tag">${escapeHtml(w.pos)}</span>
             <p class="muted">${escapeHtml(w.def)}</p>
           </div>
           <div class="quick-actions">
@@ -1342,12 +1600,13 @@
         form.classList.add("hidden");
       });
       card.querySelector(".btn-remove-word").addEventListener("click", () => {
-        const arr = ensureLessonOverrideCopy(editingLessonId);
+        const arr = ensureTeacherOverrideCopy();
         arr.splice(idx, 1);
         saveState();
+        renderHeader();
         renderLessonGrid();
-        renderLessonEditor();
-        showToast(`Removed "${w.word}" from Lesson ${editingLessonId}`);
+        renderTeacherWordsList();
+        showToast(`Removed "${w.word}"`);
       });
       form.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -1360,7 +1619,7 @@
         const newSilly = String(fd.get("silly") || "").trim();
         if (!newWord || !newDef || !rawBlank || !newRight) return;
 
-        const arr = ensureLessonOverrideCopy(editingLessonId);
+        const arr = ensureTeacherOverrideCopy();
         arr[idx] = {
           ...arr[idx],
           word: newWord,
@@ -1372,13 +1631,95 @@
           sillyWhy: arr[idx].sillyWhy || `Remember, "${newWord}" means: ${newDef}`
         };
         saveState();
+        renderHeader();
         renderLessonGrid();
-        renderLessonEditor();
-        showToast(`Saved changes to "${newWord}"!`);
+        renderTeacherWordsList();
+        showToast(`Saved "${newWord}"!`);
       });
 
       list.appendChild(card);
     });
+
+    updateTeacherShareBox();
+  }
+
+  function renderAssignmentBanner() {
+    const banner = document.getElementById("assignment-banner");
+    const lessonPanel = document.getElementById("student-lesson-panel");
+    const heroBanner = document.getElementById("student-hero-banner");
+    if (!banner) return;
+
+    if (!activeAssignment) {
+      banner.classList.add("hidden");
+      if (lessonPanel) lessonPanel.classList.remove("hidden");
+      if (heroBanner) heroBanner.classList.remove("hidden");
+      return;
+    }
+
+    banner.classList.remove("hidden");
+    if (lessonPanel) lessonPanel.classList.add("hidden");
+    if (heroBanner) heroBanner.classList.add("hidden");
+
+    document.getElementById("assignment-title").textContent = activeAssignment.title;
+    document.getElementById("assignment-meta").textContent =
+      `${activeAssignment.words.length} teacher-verified words ready! Pick any game mode below to practice.`;
+    document.getElementById("assignment-word-chips").innerHTML = activeAssignment.words
+      .map((w) => `<span class="assign-word-chip">${escapeHtml(w.word)}</span>`)
+      .join("");
+  }
+
+  async function applyAssignmentFromHash() {
+    const hash = window.location.hash || "";
+    if (!hash.startsWith("#assign=")) return false;
+    const raw = hash.slice("#assign=".length);
+    const data = decodeAssignmentPayload(raw);
+    if (!data || !data.g) return false;
+
+    const g = Number(data.g);
+    if (g >= 2 && g <= 8) {
+      try {
+        await loadGradeScript(g);
+        state.grade = g;
+      } catch {
+        // Fallback to grade 3
+      }
+    }
+
+    let words = [];
+    if (Array.isArray(data.w) && data.w.length > 0) {
+      words = data.w.map((item) => ({
+        word: item.w,
+        pos: item.p || "noun",
+        def: item.d || "",
+        blank: item.b || `Which word fits: ___?`,
+        right: item.r || `We practiced the word ${item.w}.`,
+        silly: item.s || `I put a giant ${item.w} in my shoe and flew to Mars.`,
+        sillyWhy: item.y || `Remember, "${item.w}" means: ${item.d || ""}`,
+        def2: item.d2 || undefined,
+        blank2: item.b2 || undefined
+      }));
+    } else if (data.l) {
+      const lesson = getLessonsForGradeRaw(state.grade).find((l) => l.id === Number(data.l));
+      if (lesson) words = lesson.words.map((w) => ({ ...w }));
+    }
+
+    if (words.length === 0) return false;
+
+    activeAssignment = {
+      title: data.t || `Grade ${state.grade} • Lesson ${data.l}`,
+      grade: state.grade,
+      lessonId: data.l || "assigned",
+      pinHash: data.ph || null,
+      words
+    };
+    // Lock Teacher Mode when opening an assignment link so students can't edit!
+    if (activeAssignment.pinHash && state.teacherPinHash !== activeAssignment.pinHash) {
+      teacherUnlocked = false;
+    }
+    renderHeader();
+    renderAssignmentBanner();
+    showScreen("screen-home");
+    return true;
   }
 
   // -------------------- Bulk CSV / TXT Parser --------------------
@@ -1785,6 +2126,7 @@
 
   // -------------------- Printable Worksheet Builder --------------------
   function getSelectedLessonNames() {
+    if (activeAssignment) return activeAssignment.title;
     const names = [];
     getCurrentLessons().forEach((l) => {
       if (state.selectedLessons.includes(l.id)) names.push(`Lesson ${l.id}`);
@@ -2062,6 +2404,10 @@
     renderHeader();
     renderGradeDropdown();
     renderLessonGrid();
+    await applyAssignmentFromHash();
+    window.addEventListener("hashchange", () => {
+      applyAssignmentFromHash();
+    });
 
     // Interactive Hero Companion high-five (works on both the owl avatar and the speech bubble!)
     function triggerHighFive() {
@@ -2116,9 +2462,101 @@
       renderHeader();
       showToast(state.soundOn ? "Sound effects ON" : "Sound effects OFF");
     });
+    // Top Student / Teacher Role Switcher
+    document.getElementById("btn-mode-student").addEventListener("click", () => {
+      showScreen("screen-home");
+    });
+    document.getElementById("btn-mode-teacher").addEventListener("click", () => {
+      const selected = state.selectedLessons.find((id) => id !== "custom");
+      requestTeacherAccess(state.grade, selected || 1);
+    });
+
+    // Teacher PIN Form
+    document.getElementById("teacher-pin-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pin = document.getElementById("teacher-pin-input").value.trim();
+      const confirm = document.getElementById("teacher-pin-confirm").value.trim();
+      const errEl = document.getElementById("pin-error-msg");
+
+      if (!/^\d{4}$/.test(pin)) {
+        errEl.textContent = "Please enter exactly 4 numbers (0–9).";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (pinGateMode === "create" || pinGateMode === "change") {
+        if (pin !== confirm) {
+          errEl.textContent = "Those two PINs don't match—try again!";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        state.teacherPinHash = hashTeacherPin(pin);
+        teacherUnlocked = true;
+        saveState();
+        errEl.classList.add("hidden");
+        showToast(pinGateMode === "create" ? "Teacher PIN saved! 🔐" : "Teacher PIN updated! 🔑");
+        openTeacherDashboard(teacherGrade, teacherLessonId);
+      } else {
+        const requiredHash = getRequiredPinHash();
+        if (hashTeacherPin(pin) !== requiredHash) {
+          errEl.textContent = "Incorrect Teacher PIN. Please try again.";
+          errEl.classList.remove("hidden");
+          document.getElementById("teacher-pin-input").value = "";
+          return;
+        }
+        teacherUnlocked = true;
+        errEl.classList.add("hidden");
+        showToast("Teacher Dashboard unlocked! 👩‍🏫");
+        const targetGrade = activeAssignment ? activeAssignment.grade : state.grade;
+        const targetLesson = activeAssignment ? activeAssignment.lessonId : (state.selectedLessons.find((id) => id !== "custom") || 1);
+        openTeacherDashboard(targetGrade, targetLesson);
+      }
+    });
+
+    document.getElementById("btn-forgot-pin").addEventListener("click", () => {
+      if (activeAssignment && activeAssignment.pinHash) return;
+      state.teacherPinHash = null;
+      teacherUnlocked = false;
+      saveState();
+      showToast("Local PIN cleared—choose a new 4-digit Teacher PIN.");
+      openTeacherPinGate("create");
+    });
+
+    document.getElementById("btn-lock-teacher").addEventListener("click", () => {
+      teacherUnlocked = false;
+      showScreen("screen-home");
+      showToast("Teacher Mode locked 🔒");
+    });
+
+    document.getElementById("btn-change-pin").addEventListener("click", () => {
+      if (!teacherUnlocked) return;
+      openTeacherPinGate("change");
+    });
+
     document.getElementById("rewards-nav-btn").addEventListener("click", () => {
       renderRewards();
       showScreen("screen-rewards");
+    });
+
+    // Assignment Banner quick actions
+    document.getElementById("btn-assignment-study").addEventListener("click", () => {
+      document.getElementById("study-search").value = "";
+      renderStudyCards("");
+      showScreen("screen-study");
+    });
+    document.getElementById("btn-assignment-print").addEventListener("click", () => {
+      currentWorksheet = buildWorksheetData();
+      renderWorksheetPreview();
+      showScreen("screen-print");
+    });
+    document.getElementById("btn-exit-assignment").addEventListener("click", () => {
+      activeAssignment = null;
+      if (window.location.hash.startsWith("#assign=")) {
+        history.replaceState(null, "", window.location.pathname);
+      }
+      renderAssignmentBanner();
+      renderLessonGrid();
+      showToast("Exited assignment—browse any grade & lesson!");
     });
 
     document.querySelectorAll("[data-go-home]").forEach((btn) => {
@@ -2176,41 +2614,62 @@
       renderStudyCards(e.target.value);
     });
 
-    // Edit selected lesson button
-    document.getElementById("btn-edit-lesson").addEventListener("click", () => {
-      const lessonIds = state.selectedLessons.filter((id) => id !== "custom");
-      if (lessonIds.length === 0) {
-        showToast("Click a lesson first (or tap the ✏️ icon on any lesson) to edit its words!");
-        return;
-      }
-      openLessonEditor(lessonIds[0]);
+    // Teacher Dashboard Controls
+    document.getElementById("teacher-grade-select").addEventListener("change", async (e) => {
+      teacherGrade = Number(e.target.value);
+      await loadGradeScript(teacherGrade);
+      teacherLessonId = 1;
+      renderTeacherSelectors();
+      document.getElementById("teacher-assign-title").value = getDefaultAssignmentTitle();
+      renderTeacherWordsList();
     });
 
-    document.getElementById("btn-reset-lesson").addEventListener("click", () => {
-      if (!editingLessonId) return;
-      const key = getLessonOverrideKey(state.grade, editingLessonId);
+    document.getElementById("teacher-lesson-select").addEventListener("change", (e) => {
+      const val = e.target.value;
+      teacherLessonId = val === "custom" ? "custom" : Number(val);
+      document.getElementById("teacher-assign-title").value = getDefaultAssignmentTitle();
+      renderTeacherWordsList();
+    });
+
+    document.getElementById("teacher-assign-title").addEventListener("input", () => {
+      updateTeacherShareBox();
+    });
+
+    document.getElementById("btn-teacher-reset").addEventListener("click", () => {
+      if (teacherLessonId === "custom") {
+        showToast("Custom lists don't have a default book lesson to reset to.");
+        return;
+      }
+      const key = getLessonOverrideKey(teacherGrade, teacherLessonId);
       if (state.lessonOverrides && state.lessonOverrides[key]) {
         delete state.lessonOverrides[key];
         saveState();
         renderLessonGrid();
-        renderLessonEditor();
-        showToast(`Reset Lesson ${editingLessonId} back to default Wordly Wise words!`);
+        renderTeacherWordsList();
+        showToast(`Reset Grade ${teacherGrade} Lesson ${teacherLessonId} to default words!`);
       } else {
-        showToast(`Lesson ${editingLessonId} is already using default words.`);
+        showToast("This lesson is already using its default words.");
       }
     });
 
-    document.getElementById("editor-add-form").addEventListener("submit", (e) => {
+    document.getElementById("btn-teacher-toggle-add").addEventListener("click", () => {
+      document.getElementById("teacher-add-form").classList.toggle("hidden");
+    });
+    document.getElementById("btn-teacher-cancel-add").addEventListener("click", () => {
+      document.getElementById("teacher-add-form").classList.add("hidden");
+    });
+
+    document.getElementById("teacher-add-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!editingLessonId) return;
-      const word = document.getElementById("ed-word").value.trim();
-      const pos = document.getElementById("ed-pos").value;
-      const def = document.getElementById("ed-def").value.trim();
-      const rawSentence = document.getElementById("ed-sentence").value.trim();
+      const word = document.getElementById("ta-word").value.trim();
+      const pos = document.getElementById("ta-pos").value;
+      const def = document.getElementById("ta-def").value.trim();
+      const rawSentence = document.getElementById("ta-sentence").value.trim();
       if (!word || !def || !rawSentence) return;
 
-      const arr = ensureLessonOverrideCopy(editingLessonId);
+      const arr = ensureTeacherOverrideCopy();
       arr.push({
+        id: `tw_${Date.now()}`,
         word,
         pos,
         def,
@@ -2220,10 +2679,189 @@
         sillyWhy: `That sentence was silly! "${word}" actually means: ${def}`
       });
       saveState();
+      renderHeader();
       renderLessonGrid();
-      renderLessonEditor();
+      renderTeacherWordsList();
       e.target.reset();
-      showToast(`Added "${word}" to Lesson ${editingLessonId}!`);
+      document.getElementById("teacher-add-form").classList.add("hidden");
+      showToast(`Added "${word}"!`);
+    });
+
+    // Teacher CSV/TXT Upload & Paste
+    function importIntoTeacherLesson(rawText) {
+      const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const validPos = new Set(["noun", "verb", "adj.", "adj", "adjective", "adv.", "adv", "adverb", "noun / verb", "verb / noun"]);
+      const arr = ensureTeacherOverrideCopy();
+      let added = 0;
+
+      lines.forEach((line, i) => {
+        let cols;
+        if (line.includes("\t")) cols = line.split("\t").map((c) => c.trim());
+        else if (line.includes("|")) cols = line.split("|").map((c) => c.trim());
+        else if (line.includes(",") && !line.includes(" - ")) cols = parseCsvRow(line);
+        else if (line.includes(" - ")) cols = line.split(" - ").map((c) => c.trim());
+        else if (line.includes(":")) {
+          const idx = line.indexOf(":");
+          cols = [line.slice(0, idx).trim(), line.slice(idx + 1).trim()];
+        } else cols = [line.trim()];
+
+        if (i === 0 && cols[0].toLowerCase() === "word" && cols.length >= 2) return;
+        const word = (cols[0] || "").trim();
+        if (!word) return;
+
+        let pos = "noun", def = "", sentence = "", silly = "";
+        if (cols.length >= 4 && validPos.has(cols[1].toLowerCase())) {
+          pos = cols[1]; def = cols[2] || ""; sentence = cols[3] || ""; silly = cols[4] || "";
+        } else if (cols.length >= 3) {
+          def = cols[1] || ""; sentence = cols[2] || ""; silly = cols[3] || "";
+        } else if (cols.length === 2) {
+          def = cols[1] || "";
+        } else {
+          def = `Practice vocabulary word: ${word}.`;
+        }
+        if (!def) def = `Practice vocabulary word: ${word}.`;
+        const rightSentence = sentence ? sentence.replace(/___+/g, word) : `We practiced using the word ${word} in class today.`;
+        const blankSentence = sentence ? makeBlankFromSentence(sentence, word) : `Which vocabulary word means "${def}"? Answer: ___.`;
+
+        arr.push({
+          id: `tw_${Date.now()}_${added}`,
+          word,
+          pos,
+          def,
+          blank: blankSentence,
+          right: rightSentence,
+          silly: silly || `I put a giant ${word} inside my pocket and rode a pancake to the moon.`,
+          sillyWhy: silly ? `Remember, "${word}" means: ${def}` : `That sentence was silly! "${word}" actually means: ${def}`
+        });
+        added++;
+      });
+
+      if (added > 0) {
+        saveState();
+        renderHeader();
+        renderLessonGrid();
+        renderTeacherWordsList();
+        showToast(`Added ${added} word${added === 1 ? "" : "s"} to this assignment!`);
+      } else {
+        showToast("No words found—check the format and try again!");
+      }
+    }
+
+    document.getElementById("teacher-file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        importIntoTeacherLesson(String(reader.result || ""));
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btn-teacher-import-paste").addEventListener("click", () => {
+      const box = document.getElementById("teacher-paste-input");
+      const text = box.value.trim();
+      if (!text) {
+        showToast("Paste at least one word first!");
+        return;
+      }
+      importIntoTeacherLesson(text);
+      box.value = "";
+    });
+
+    document.getElementById("btn-teacher-template").addEventListener("click", () => {
+      document.getElementById("btn-download-template").click();
+    });
+
+    // Teacher Share Link, Email to Parents, Preview as Student, Print Worksheet
+    document.getElementById("btn-copy-share-link").addEventListener("click", async () => {
+      const { url } = buildTeacherShareUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Student link copied to clipboard! 📋");
+      } catch {
+        const input = document.getElementById("teacher-share-url");
+        input.select();
+        document.execCommand("copy");
+        showToast("Student link copied! 📋");
+      }
+    });
+
+    document.getElementById("btn-email-parents").addEventListener("click", () => {
+      const { url, title, words } = buildTeacherShareUrl();
+      const { plain } = buildParentEmailContent(url, title, words);
+      const subject = `Wordly Explorer Practice: ${title}`;
+      window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plain)}`;
+    });
+
+    document.getElementById("btn-copy-email-text").addEventListener("click", async () => {
+      const { url, title, words } = buildTeacherShareUrl();
+      const { html, plain } = buildParentEmailContent(url, title, words);
+      try {
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+          const item = new ClipboardItem({
+            "text/html": new Blob([html], { type: "text/html" }),
+            "text/plain": new Blob([plain], { type: "text/plain" })
+          });
+          await navigator.clipboard.write([item]);
+          showToast("Copied email with clickable hyperlink! Paste into Gmail or Mail 📋");
+          return;
+        }
+      } catch {
+        // Fall through to rich DOM selection copy
+      }
+      try {
+        const previewEl = document.getElementById("teacher-email-preview");
+        const range = document.createRange();
+        range.selectNodeContents(previewEl);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        document.execCommand("copy");
+        sel.removeAllRanges();
+        showToast("Copied email with clickable hyperlink! 📋");
+      } catch {
+        showToast("Select and copy the email preview above.");
+      }
+    });
+
+    document.getElementById("btn-preview-student").addEventListener("click", () => {
+      const { title, words } = buildTeacherShareUrl();
+      if (words.length === 0) {
+        showToast("Add at least 1 word before previewing!");
+        return;
+      }
+      state.grade = teacherGrade;
+      activeAssignment = {
+        title,
+        grade: teacherGrade,
+        lessonId: teacherLessonId,
+        pinHash: state.teacherPinHash || null,
+        words: words.map((w) => ({ ...w }))
+      };
+      renderHeader();
+      renderAssignmentBanner();
+      showScreen("screen-home");
+      showToast("Previewing Student Dashboard with your assignment! 👀");
+    });
+
+    document.getElementById("btn-teacher-print").addEventListener("click", () => {
+      const { title, words } = buildTeacherShareUrl();
+      if (words.length === 0) {
+        showToast("Add at least 1 word to print a worksheet!");
+        return;
+      }
+      state.grade = teacherGrade;
+      activeAssignment = {
+        title,
+        grade: teacherGrade,
+        lessonId: teacherLessonId,
+        pinHash: state.teacherPinHash || null,
+        words: words.map((w) => ({ ...w }))
+      };
+      currentWorksheet = buildWorksheetData();
+      renderWorksheetPreview();
+      showScreen("screen-print");
     });
 
     // Custom words & Bulk Upload

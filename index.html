@@ -13,49 +13,72 @@
 
   <!-- Top Navigation Bar -->
   <header class="topbar">
-    <div class="brand-menu-wrap">
-      <button id="brand-btn" class="brand" aria-haspopup="true" aria-expanded="false" title="Switch Grade (Grades 2–8)">
-        <span id="header-avatar" class="brand-avatar" aria-hidden="true">🦉</span>
-        <span class="brand-text">
-          <span class="brand-title-row">
-            <strong>Wordly Explorer</strong>
-            <span class="grade-caret" aria-hidden="true">▾</span>
+    <div class="topbar-inner">
+      <div class="brand-menu-wrap">
+        <button id="brand-btn" class="brand" aria-haspopup="true" aria-expanded="false" title="Switch Grade (Grades 2–8)">
+          <span id="header-avatar" class="brand-avatar" aria-hidden="true">🦉</span>
+          <span class="brand-text">
+            <span class="brand-title-row">
+              <strong>Wordly Explorer</strong>
+              <span class="grade-caret" aria-hidden="true">▾</span>
+            </span>
+            <small id="header-title-tag">Word Scout • Grade 3</small>
           </span>
-          <small id="header-title-tag">Word Scout • Grade 3</small>
-        </span>
-      </button>
+        </button>
 
-      <div id="grade-dropdown" class="grade-dropdown hidden" role="menu" aria-label="Choose Wordly Wise Grade">
-        <div class="grade-dropdown-head">Choose Wordly Wise Book</div>
-        <div id="grade-dropdown-list" class="grade-dropdown-list"></div>
-        <button id="grade-dropdown-home" class="grade-dropdown-home" type="button" role="menuitem">
-          🏠 Back to Home Screen
+        <div id="grade-dropdown" class="grade-dropdown hidden" role="menu" aria-label="Choose Wordly Wise Grade">
+          <div class="grade-dropdown-head">Choose Wordly Wise Book</div>
+          <div id="grade-dropdown-list" class="grade-dropdown-list"></div>
+          <button id="grade-dropdown-home" class="grade-dropdown-home" type="button" role="menuitem">
+            🏠 Back to Home Screen
+          </button>
+        </div>
+      </div>
+
+      <div class="role-switcher" role="tablist" aria-label="Dashboard Mode">
+        <button id="btn-mode-student" class="role-tab active" type="button" role="tab" aria-selected="true">
+          🎒 Student
+        </button>
+        <button id="btn-mode-teacher" class="role-tab" type="button" role="tab" aria-selected="false">
+          👩‍🏫 Teacher
         </button>
       </div>
-    </div>
 
-    <div class="topbar-stats">
-      <div class="stat-pill star-pill" title="Total Stars Earned">
-        <span aria-hidden="true">⭐</span>
-        <span id="total-stars">0</span>
+      <div class="topbar-stats" id="student-topbar-stats">
+        <div class="stat-pill combined-stat-pill" title="Stars Earned & Best Streak">
+          <span class="stat-item"><span aria-hidden="true">⭐</span><span id="total-stars">0</span></span>
+          <span class="stat-divider" aria-hidden="true"></span>
+          <span class="stat-item"><span aria-hidden="true">🔥</span><span id="best-streak">0</span></span>
+        </div>
+        <button id="rewards-nav-btn" class="pill-btn" title="Badges & Themes">
+          🏆 Rewards
+        </button>
+        <button id="sound-toggle" class="icon-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+          🔊
+        </button>
       </div>
-      <div class="stat-pill streak-pill" title="Best Streak">
-        <span aria-hidden="true">🔥</span>
-        <span id="best-streak">0</span>
-      </div>
-      <button id="sound-toggle" class="icon-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
-        🔊
-      </button>
-      <button id="rewards-nav-btn" class="pill-btn" title="Badges & Themes">
-        🏆 Rewards
-      </button>
     </div>
   </header>
 
   <main class="container">
-    <!-- ==================== HOME SCREEN ==================== -->
+    <!-- ==================== HOME SCREEN (STUDENT DASHBOARD) ==================== -->
     <section id="screen-home" class="screen active">
-      <div class="hero-banner">
+      <!-- Active Teacher Assignment Banner (shown when opened via a Teacher/Parent link) -->
+      <div id="assignment-banner" class="assignment-banner hidden">
+        <div class="assignment-banner-left">
+          <span class="assignment-badge">📚 Assigned Homework</span>
+          <h2 id="assignment-title">This Week's Wordly Wise Assignment</h2>
+          <p id="assignment-meta" class="muted">10 teacher-verified words ready to practice!</p>
+          <div id="assignment-word-chips" class="assignment-word-chips"></div>
+        </div>
+        <div class="assignment-banner-actions">
+          <button id="btn-assignment-study" class="secondary-btn" type="button">🃏 Study These Words</button>
+          <button id="btn-assignment-print" class="secondary-btn" type="button">🖨️ Print Worksheet</button>
+          <button id="btn-exit-assignment" class="ghost-btn" type="button">Browse All Lessons</button>
+        </div>
+      </div>
+
+      <div class="hero-banner" id="student-hero-banner">
         <button id="hero-avatar" class="hero-avatar" type="button" title="Tap me for a high-five!">🦉</button>
         <div class="hero-copy">
           <button id="hero-speech" class="hero-speech" type="button">Tap me for a high-five! Ready to explore?</button>
@@ -66,7 +89,7 @@
       </div>
 
       <!-- Step 1: Lesson Picker -->
-      <div class="panel">
+      <div class="panel" id="student-lesson-panel">
         <div class="panel-header">
           <div>
             <h2>1. Choose a Lesson</h2>
@@ -87,9 +110,6 @@
         <div class="utility-row">
           <button id="btn-study-cards" class="secondary-btn">
             🃏 Study Word Cards
-          </button>
-          <button id="btn-edit-lesson" class="secondary-btn">
-            🛠️ Edit Lesson Words
           </button>
           <button id="btn-custom-words" class="secondary-btn">
             ✏️ My Custom Words / Upload <span id="custom-count-badge" class="mini-badge">0</span>
@@ -257,30 +277,138 @@
       <div id="study-grid" class="study-grid"></div>
     </section>
 
-    <!-- ==================== LESSON EDITOR SCREEN ==================== -->
-    <section id="screen-lesson-editor" class="screen">
+    <!-- ==================== TEACHER PIN GATE SCREEN ==================== -->
+    <section id="screen-teacher-gate" class="screen">
+      <div class="pin-gate-card">
+        <div class="pin-gate-icon">🔐</div>
+        <h2 id="pin-gate-title">Teacher Dashboard</h2>
+        <p id="pin-gate-subtitle" class="muted">Create a 4-digit Teacher PIN to assign lessons, verify words, and protect assignments from student edits.</p>
+
+        <form id="teacher-pin-form" class="pin-form">
+          <label class="pin-field">
+            <span id="pin-input-label">Enter 4-Digit Teacher PIN</span>
+            <input
+              id="teacher-pin-input"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{4}"
+              maxlength="4"
+              autocomplete="off"
+              required
+              placeholder="••••"
+              class="text-input pin-input"
+            />
+          </label>
+
+          <label id="pin-confirm-wrap" class="pin-field hidden">
+            <span>Confirm 4-Digit PIN</span>
+            <input
+              id="teacher-pin-confirm"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{4}"
+              maxlength="4"
+              autocomplete="off"
+              placeholder="••••"
+              class="text-input pin-input"
+            />
+          </label>
+
+          <p id="pin-error-msg" class="pin-error hidden"></p>
+
+          <div class="pin-actions">
+            <button id="btn-pin-submit" type="submit" class="primary-btn">Unlock Teacher Dashboard</button>
+            <button type="button" class="ghost-btn" data-go-home>← Back to Student View</button>
+          </div>
+        </form>
+
+        <div id="pin-forgot-wrap" class="pin-forgot-wrap hidden">
+          <button id="btn-forgot-pin" type="button" class="link-mini-btn">Forgot your PIN on this computer?</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TEACHER DASHBOARD SCREEN ==================== -->
+    <section id="screen-teacher" class="screen">
       <div class="subscreen-header">
-        <button class="ghost-btn" data-go-home>← Home</button>
-        <h2 id="editor-heading">🛠️ Edit Lesson Words</h2>
-        <button id="btn-reset-lesson" class="chip-action" type="button">↺ Reset to Default</button>
+        <button class="ghost-btn" data-go-home>← Student View</button>
+        <h2>👩‍🏫 Teacher Dashboard</h2>
+        <div class="quick-actions">
+          <button id="btn-change-pin" class="chip-action" type="button">🔑 Change PIN</button>
+          <button id="btn-lock-teacher" class="chip-action" type="button">🔒 Lock</button>
+        </div>
       </div>
 
+      <!-- Step 1: Choose Grade & Lesson to Assign -->
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h3>Add a Word to This Lesson</h3>
-            <p class="muted">Changes save automatically on this device and apply to all games, study cards, and printable worksheets.</p>
+            <h3>1. Choose a Lesson to Assign</h3>
+            <p class="muted">Pick a Wordly Wise book and lesson (or start from a custom list), then double-check that every word matches your edition.</p>
           </div>
+          <button id="btn-teacher-reset" class="chip-action" type="button">↺ Reset Lesson to Default</button>
         </div>
-        <form id="editor-add-form" class="custom-form">
+
+        <div class="teacher-picker-grid">
+          <label class="teacher-field">
+            <span>Grade / Book</span>
+            <select id="teacher-grade-select" class="text-input">
+              <option value="2">Grade 2 (Book 2)</option>
+              <option value="3" selected>Grade 3 (Book 3)</option>
+              <option value="4">Grade 4 (Book 4)</option>
+              <option value="5">Grade 5 (Book 5)</option>
+              <option value="6">Grade 6 (Book 6)</option>
+              <option value="7">Grade 7 (Book 7)</option>
+              <option value="8">Grade 8 (Book 8)</option>
+            </select>
+          </label>
+
+          <label class="teacher-field">
+            <span>Lesson</span>
+            <select id="teacher-lesson-select" class="text-input"></select>
+          </label>
+
+          <label class="teacher-field">
+            <span>Assignment Title (shown to parents &amp; students)</span>
+            <input id="teacher-assign-title" type="text" class="text-input" placeholder="e.g., Week 4 — Lesson 4 Practice" />
+          </label>
+        </div>
+
+        <details class="optional-fields" style="margin-top: 12px;">
+          <summary>📤 Want to upload a CSV/TXT or paste your own word list instead?</summary>
+          <div class="upload-box" style="margin-top: 10px;">
+            <label class="file-upload-label">
+              <span>📁 Upload .CSV or .TXT</span>
+              <input id="teacher-file-input" type="file" accept=".csv,.txt,text/csv,text/plain" />
+            </label>
+            <button id="btn-teacher-template" class="chip-action" type="button">⬇️ Download CSV Template</button>
+          </div>
+          <textarea id="teacher-paste-input" class="text-input bulk-textarea" rows="3" placeholder="Paste one word per line: word - definition - example sentence"></textarea>
+          <div class="quick-actions" style="margin-top: 8px;">
+            <button id="btn-teacher-import-paste" class="secondary-btn" type="button">📥 Replace / Add Pasted Words</button>
+          </div>
+        </details>
+      </div>
+
+      <!-- Step 2: Double-Check & Edit Every Word -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>2. Double-Check &amp; Edit the Word List (<span id="teacher-word-count">0</span> words)</h3>
+            <p class="muted">Verify these match your classroom book. Click <strong>✏️ Edit</strong> on any word to fix spelling, definitions, or sentences, or add/remove words.</p>
+          </div>
+          <button id="btn-teacher-toggle-add" class="secondary-btn" type="button">+ Add a Word</button>
+        </div>
+
+        <form id="teacher-add-form" class="custom-form teacher-add-box hidden">
           <div class="form-row">
             <label>
               Word *
-              <input id="ed-word" type="text" required placeholder="e.g., vibrant" class="text-input" />
+              <input id="ta-word" type="text" required placeholder="e.g., vibrant" class="text-input" />
             </label>
             <label>
               Part of Speech
-              <select id="ed-pos" class="text-input">
+              <select id="ta-pos" class="text-input">
                 <option value="noun">noun</option>
                 <option value="verb">verb</option>
                 <option value="adj.">adj.</option>
@@ -291,21 +419,49 @@
           </div>
           <label>
             Definition *
-            <input id="ed-def" type="text" required placeholder="Bright, lively, and full of energy." class="text-input" />
+            <input id="ta-def" type="text" required placeholder="Bright, lively, and full of energy." class="text-input" />
           </label>
           <label>
             Example Sentence * <small class="muted">(Include the word or ___)</small>
-            <input id="ed-sentence" type="text" required placeholder="The garden was filled with vibrant orange and purple flowers." class="text-input" />
+            <input id="ta-sentence" type="text" required placeholder="The garden was filled with vibrant orange and purple flowers." class="text-input" />
           </label>
-          <button type="submit" class="primary-btn">+ Add Word to Lesson</button>
+          <div class="quick-actions">
+            <button type="submit" class="primary-btn">Save New Word</button>
+            <button id="btn-teacher-cancel-add" type="button" class="ghost-btn">Cancel</button>
+          </div>
         </form>
+
+        <div id="teacher-words-list" class="editor-words-list"></div>
       </div>
 
-      <div class="panel">
+      <!-- Step 3: Share & Email Link to Parents -->
+      <div class="panel teacher-share-panel">
         <div class="panel-header">
-          <h3>Words in This Lesson (<span id="editor-word-count">0</span>)</h3>
+          <div>
+            <h3>3. Send Assignment Link to Parents</h3>
+            <p class="muted">This link opens directly into the Student Dashboard with your exact verified word list—no student logins or accounts needed!</p>
+          </div>
+          <span id="teacher-edit-status" class="mini-badge">Verified</span>
         </div>
-        <div id="editor-words-list" class="editor-words-list"></div>
+
+        <div class="share-link-box">
+          <input id="teacher-share-url" type="text" readonly class="text-input share-url-input" aria-label="Shareable student assignment link" />
+        </div>
+
+        <div class="teacher-share-actions">
+          <button id="btn-copy-share-link" class="primary-btn" type="button">📋 Copy Link</button>
+          <button id="btn-email-parents" class="secondary-btn email-btn" type="button">✉️ Email to Parents</button>
+          <button id="btn-preview-student" class="secondary-btn" type="button">👀 Preview as Student</button>
+          <button id="btn-teacher-print" class="secondary-btn" type="button">🖨️ Print Worksheet</button>
+        </div>
+
+        <details class="optional-fields" style="margin-top: 14px;" open>
+          <summary>📝 Preview / Copy Ready-to-Send Parent Email Message (with clickable link!)</summary>
+          <div id="teacher-email-preview" class="email-preview-box" style="margin-top: 10px;"></div>
+          <div class="quick-actions" style="margin-top: 10px;">
+            <button id="btn-copy-email-text" class="primary-btn" type="button">📋 Copy Email with Clickable Link</button>
+          </div>
+        </details>
       </div>
     </section>
 
