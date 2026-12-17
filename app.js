@@ -146,12 +146,14 @@
     unlockedStickers: [],
     unlockedBadges: [],
     lessonStars: {}, // lessonId -> stars earned
+    lessonOverrides: {}, // "g3_1" -> custom array of word objects
     customWords: []
   };
 
   let state = loadState();
   let currentRound = null;
   let currentWorksheet = null;
+  let editingLessonId = null;
   let audioCtx = null;
   const loadedGradeScripts = { 3: true };
   // Session memory to prevent repeating the same words & sentences across rounds
@@ -181,12 +183,28 @@
     }
   }
 
-  function getCurrentLessons() {
+  function getLessonOverrideKey(grade, lessonId) {
+    return `g${grade}_${lessonId}`;
+  }
+
+  function getRawCurrentLessons() {
     window.WW_GRADES = window.WW_GRADES || {};
     if (window.WW_GRADES[state.grade] && window.WW_GRADES[state.grade].length) {
       return window.WW_GRADES[state.grade];
     }
     return window.WW_LESSONS || [];
+  }
+
+  function getCurrentLessons() {
+    const raw = getRawCurrentLessons();
+    const overrides = state.lessonOverrides || {};
+    return raw.map((lesson) => {
+      const key = getLessonOverrideKey(state.grade, lesson.id);
+      if (Array.isArray(overrides[key])) {
+        return { ...lesson, words: overrides[key], isEdited: true };
+      }
+      return lesson;
+    });
   }
 
   function loadGradeScript(grade) {
@@ -578,6 +596,9 @@
       const selected = state.selectedLessons.includes(lesson.id);
       const earned = state.lessonStars[getLessonStarKey(lesson.id)] || 0;
       const wordCount = lesson.words ? lesson.words.length : 10;
+      const wrap = document.createElement("div");
+      wrap.className = "lesson-chip-wrap";
+
       const btn = document.createElement("button");
       btn.className = `lesson-chip${selected ? " selected" : ""}`;
       btn.type = "button";
@@ -585,13 +606,27 @@
         <span class="l-icon">${lesson.icon}</span>
         <span class="l-meta">
           <span class="l-title">${escapeHtml(lesson.title)}</span>
-          <span class="l-sub">${wordCount} words${earned > 0 ? ` • ⭐ ${earned}` : ""}</span>
+          <span class="l-sub">${wordCount} word${wordCount === 1 ? "" : "s"}${lesson.isEdited ? " • edited" : ""}${earned > 0 ? ` • ⭐ ${earned}` : ""}</span>
         </span>
       `;
       btn.addEventListener("click", () => {
         toggleLesson(lesson.id);
       });
-      grid.appendChild(btn);
+
+      const editDot = document.createElement("button");
+      editDot.className = "lesson-edit-dot";
+      editDot.type = "button";
+      editDot.title = `Edit words in ${lesson.title}`;
+      editDot.setAttribute("aria-label", `Edit words in ${lesson.title}`);
+      editDot.textContent = "✏️";
+      editDot.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openLessonEditor(lesson.id);
+      });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(editDot);
+      grid.appendChild(wrap);
     });
 
     // Add Custom Words chip if any exist
@@ -1238,12 +1273,246 @@
     });
   }
 
+  // -------------------- Lesson Editor --------------------
+  function openLessonEditor(lessonId) {
+    editingLessonId = lessonId;
+    renderLessonEditor();
+    showScreen("screen-lesson-editor");
+  }
+
+  function ensureLessonOverrideCopy(lessonId) {
+    state.lessonOverrides = state.lessonOverrides || {};
+    const key = getLessonOverrideKey(state.grade, lessonId);
+    if (!Array.isArray(state.lessonOverrides[key])) {
+      const orig = getRawCurrentLessons().find((l) => l.id === lessonId);
+      state.lessonOverrides[key] = orig ? orig.words.map((w) => ({ ...w })) : [];
+    }
+    return state.lessonOverrides[key];
+  }
+
+  function renderLessonEditor() {
+    const lesson = getCurrentLessons().find((l) => l.id === editingLessonId);
+    if (!lesson) return;
+    document.getElementById("editor-heading").textContent = `🛠️ Grade ${state.grade} • ${lesson.title}`;
+    document.getElementById("editor-word-count").textContent = lesson.words.length;
+
+    const list = document.getElementById("editor-words-list");
+    list.innerHTML = "";
+
+    if (lesson.words.length === 0) {
+      list.innerHTML = `<p class="muted">No words in this lesson. Add one above or click "Reset to Default"!</p>`;
+      return;
+    }
+
+    lesson.words.forEach((w, idx) => {
+      const card = document.createElement("div");
+      card.className = "editor-word-card";
+      card.innerHTML = `
+        <div class="editor-word-head">
+          <div>
+            <strong>${escapeHtml(w.word)}</strong> <span class="pos-tag">${escapeHtml(w.pos)}</span>
+            <p class="muted">${escapeHtml(w.def)}</p>
+          </div>
+          <div class="quick-actions">
+            <button class="chip-action btn-toggle-edit" type="button">✏️ Edit</button>
+            <button class="delete-btn btn-remove-word" type="button">Remove</button>
+          </div>
+        </div>
+        <form class="editor-inline-form hidden">
+          <div class="form-row">
+            <label>Word <input name="word" class="text-input" value="${escapeHtml(w.word)}" required /></label>
+            <label>Part of Speech <input name="pos" class="text-input" value="${escapeHtml(w.pos)}" required /></label>
+          </div>
+          <label>Definition <input name="def" class="text-input" value="${escapeHtml(w.def)}" required /></label>
+          <label>Fill-in-the-Blank Sentence (use ___ for the blank) <input name="blank" class="text-input" value="${escapeHtml(w.blank)}" required /></label>
+          <label>Correct Example Sentence <input name="right" class="text-input" value="${escapeHtml(w.right)}" required /></label>
+          <label>Silly / Wrong-Context Sentence <input name="silly" class="text-input" value="${escapeHtml(w.silly || "")}" /></label>
+          <div class="quick-actions">
+            <button class="primary-btn" type="submit">Save Changes</button>
+            <button class="ghost-btn btn-cancel-edit" type="button">Cancel</button>
+          </div>
+        </form>
+      `;
+
+      const form = card.querySelector(".editor-inline-form");
+      card.querySelector(".btn-toggle-edit").addEventListener("click", () => {
+        form.classList.toggle("hidden");
+      });
+      card.querySelector(".btn-cancel-edit").addEventListener("click", () => {
+        form.classList.add("hidden");
+      });
+      card.querySelector(".btn-remove-word").addEventListener("click", () => {
+        const arr = ensureLessonOverrideCopy(editingLessonId);
+        arr.splice(idx, 1);
+        saveState();
+        renderLessonGrid();
+        renderLessonEditor();
+        showToast(`Removed "${w.word}" from Lesson ${editingLessonId}`);
+      });
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const newWord = String(fd.get("word") || "").trim();
+        const newPos = String(fd.get("pos") || "noun").trim();
+        const newDef = String(fd.get("def") || "").trim();
+        const rawBlank = String(fd.get("blank") || "").trim();
+        const newRight = String(fd.get("right") || "").trim();
+        const newSilly = String(fd.get("silly") || "").trim();
+        if (!newWord || !newDef || !rawBlank || !newRight) return;
+
+        const arr = ensureLessonOverrideCopy(editingLessonId);
+        arr[idx] = {
+          ...arr[idx],
+          word: newWord,
+          pos: newPos,
+          def: newDef,
+          blank: makeBlankFromSentence(rawBlank, newWord),
+          right: newRight,
+          silly: newSilly || arr[idx].silly || `I put a giant ${newWord} inside my backpack and flew to Mars.`,
+          sillyWhy: arr[idx].sillyWhy || `Remember, "${newWord}" means: ${newDef}`
+        };
+        saveState();
+        renderLessonGrid();
+        renderLessonEditor();
+        showToast(`Saved changes to "${newWord}"!`);
+      });
+
+      list.appendChild(card);
+    });
+  }
+
+  // -------------------- Bulk CSV / TXT Parser --------------------
+  function parseCsvRow(line) {
+    const out = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === "," && !inQuotes) {
+        out.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function importBulkWordText(rawText) {
+    const lines = rawText
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0);
+
+    let added = 0;
+    const validPos = new Set(["noun", "verb", "adj.", "adj", "adjective", "adv.", "adv", "adverb", "noun / verb", "verb / noun"]);
+
+    lines.forEach((line, i) => {
+      let cols;
+      if (line.includes("\t")) {
+        cols = line.split("\t").map((c) => c.trim());
+      } else if (line.includes("|")) {
+        cols = line.split("|").map((c) => c.trim());
+      } else if (line.includes(",") && !line.includes(" - ")) {
+        cols = parseCsvRow(line);
+      } else if (line.includes(" - ")) {
+        cols = line.split(" - ").map((c) => c.trim());
+      } else if (line.includes(":")) {
+        const idx = line.indexOf(":");
+        cols = [line.slice(0, idx).trim(), line.slice(idx + 1).trim()];
+      } else {
+        cols = [line.trim()];
+      }
+
+      // Skip CSV header row
+      if (i === 0 && cols[0].toLowerCase() === "word" && cols.length >= 2) return;
+
+      const word = (cols[0] || "").trim();
+      if (!word) return;
+
+      let pos = "noun";
+      let def = "";
+      let sentence = "";
+      let silly = "";
+
+      if (cols.length >= 4 && validPos.has(cols[1].toLowerCase())) {
+        pos = cols[1];
+        def = cols[2] || "";
+        sentence = cols[3] || "";
+        silly = cols[4] || "";
+      } else if (cols.length >= 3) {
+        def = cols[1] || "";
+        sentence = cols[2] || "";
+        silly = cols[3] || "";
+      } else if (cols.length === 2) {
+        def = cols[1] || "";
+      } else {
+        def = `Practice vocabulary word: ${word}.`;
+      }
+
+      if (!def) def = `Practice vocabulary word: ${word}.`;
+      const rightSentence = sentence ? sentence.replace(/___+/g, word) : `We practiced using the word ${word} in class today.`;
+      const blankSentence = sentence
+        ? makeBlankFromSentence(sentence, word)
+        : `Which vocabulary word means "${def}"? Answer: ___.`;
+
+      const entry = {
+        id: `cw_${Date.now()}_${added}_${Math.random().toString(36).slice(2, 6)}`,
+        word,
+        pos,
+        def,
+        blank: blankSentence,
+        right: rightSentence,
+        silly: silly || `I put a giant ${word} inside my pocket and rode a pancake to the moon.`,
+        sillyWhy: silly
+          ? `Remember, "${word}" means: ${def}`
+          : `That sentence was silly! "${word}" actually means: ${def}`
+      };
+
+      // Update if duplicate word exists, otherwise push
+      const existingIdx = state.customWords.findIndex((w) => w.word.toLowerCase() === word.toLowerCase());
+      if (existingIdx >= 0) {
+        state.customWords[existingIdx] = entry;
+      } else {
+        state.customWords.push(entry);
+      }
+      added++;
+    });
+
+    if (added > 0) {
+      if (!state.selectedLessons.includes("custom")) {
+        state.selectedLessons = ["custom"];
+        state.selectedLessonsByGrade[state.grade] = state.selectedLessons;
+      }
+      if (!state.unlockedBadges.includes("custom_maker")) {
+        state.unlockedBadges.push("custom_maker");
+      }
+      saveState();
+      renderHeader();
+      renderLessonGrid();
+      renderCustomWordsList();
+      showToast(`Imported ${added} custom word${added === 1 ? "" : "s"}!`);
+    } else {
+      showToast("No words found—check the format and try again!");
+    }
+  }
+
   // -------------------- Custom Words Manager --------------------
   function renderCustomWordsList() {
     const list = document.getElementById("custom-words-list");
     document.getElementById("custom-list-count").textContent = state.customWords.length;
     const playBtn = document.getElementById("btn-play-custom-now");
+    const clearBtn = document.getElementById("btn-clear-custom");
     playBtn.classList.toggle("hidden", state.customWords.length === 0);
+    if (clearBtn) clearBtn.classList.toggle("hidden", state.customWords.length === 0);
 
     if (state.customWords.length === 0) {
       list.innerHTML = `<p class="muted">No custom words yet! Add your child's weekly spelling or vocabulary words above.</p>`;
@@ -1907,10 +2176,111 @@
       renderStudyCards(e.target.value);
     });
 
-    // Custom words
+    // Edit selected lesson button
+    document.getElementById("btn-edit-lesson").addEventListener("click", () => {
+      const lessonIds = state.selectedLessons.filter((id) => id !== "custom");
+      if (lessonIds.length === 0) {
+        showToast("Click a lesson first (or tap the ✏️ icon on any lesson) to edit its words!");
+        return;
+      }
+      openLessonEditor(lessonIds[0]);
+    });
+
+    document.getElementById("btn-reset-lesson").addEventListener("click", () => {
+      if (!editingLessonId) return;
+      const key = getLessonOverrideKey(state.grade, editingLessonId);
+      if (state.lessonOverrides && state.lessonOverrides[key]) {
+        delete state.lessonOverrides[key];
+        saveState();
+        renderLessonGrid();
+        renderLessonEditor();
+        showToast(`Reset Lesson ${editingLessonId} back to default Wordly Wise words!`);
+      } else {
+        showToast(`Lesson ${editingLessonId} is already using default words.`);
+      }
+    });
+
+    document.getElementById("editor-add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!editingLessonId) return;
+      const word = document.getElementById("ed-word").value.trim();
+      const pos = document.getElementById("ed-pos").value;
+      const def = document.getElementById("ed-def").value.trim();
+      const rawSentence = document.getElementById("ed-sentence").value.trim();
+      if (!word || !def || !rawSentence) return;
+
+      const arr = ensureLessonOverrideCopy(editingLessonId);
+      arr.push({
+        word,
+        pos,
+        def,
+        blank: makeBlankFromSentence(rawSentence, word),
+        right: rawSentence.replace(/___+/g, word),
+        silly: `I put a giant ${word} inside my pocket and rode a pancake to the moon.`,
+        sillyWhy: `That sentence was silly! "${word}" actually means: ${def}`
+      });
+      saveState();
+      renderLessonGrid();
+      renderLessonEditor();
+      e.target.reset();
+      showToast(`Added "${word}" to Lesson ${editingLessonId}!`);
+    });
+
+    // Custom words & Bulk Upload
     document.getElementById("btn-custom-words").addEventListener("click", () => {
       renderCustomWordsList();
       showScreen("screen-custom");
+    });
+
+    document.getElementById("custom-file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        importBulkWordText(String(reader.result || ""));
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btn-import-paste").addEventListener("click", () => {
+      const box = document.getElementById("bulk-paste-input");
+      const text = box.value.trim();
+      if (!text) {
+        showToast("Paste at least one word first!");
+        return;
+      }
+      importBulkWordText(text);
+      box.value = "";
+    });
+
+    document.getElementById("btn-download-template").addEventListener("click", () => {
+      const csv = [
+        "word,pos,definition,sentence,silly_sentence",
+        'curious,adj.,"Eager to learn or find out about something.","The curious kitten peeked inside the open box.","The sleepy rock was so curious that it asked twenty questions."',
+        'generous,adj.,"Happy to share and give freely to others.","Leo was generous and shared his strawberries with his friend.","He hid all the cupcakes under his bed because he is so generous."'
+      ].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wordly-explorer-template.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded CSV template!");
+    });
+
+    document.getElementById("btn-clear-custom").addEventListener("click", () => {
+      state.customWords = [];
+      state.selectedLessons = state.selectedLessons.filter((id) => id !== "custom");
+      state.selectedLessonsByGrade[state.grade] = state.selectedLessons;
+      saveState();
+      renderHeader();
+      renderLessonGrid();
+      renderCustomWordsList();
+      showToast("Cleared custom word list.");
     });
 
     // Printable worksheets

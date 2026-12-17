@@ -88,8 +88,11 @@
           <button id="btn-study-cards" class="secondary-btn">
             🃏 Study Word Cards
           </button>
+          <button id="btn-edit-lesson" class="secondary-btn">
+            🛠️ Edit Lesson Words
+          </button>
           <button id="btn-custom-words" class="secondary-btn">
-            ✏️ My Custom Words <span id="custom-count-badge" class="mini-badge">0</span>
+            ✏️ My Custom Words / Upload <span id="custom-count-badge" class="mini-badge">0</span>
           </button>
           <button id="btn-printable" class="secondary-btn">
             🖨️ Printable Worksheets
@@ -254,17 +257,98 @@
       <div id="study-grid" class="study-grid"></div>
     </section>
 
+    <!-- ==================== LESSON EDITOR SCREEN ==================== -->
+    <section id="screen-lesson-editor" class="screen">
+      <div class="subscreen-header">
+        <button class="ghost-btn" data-go-home>← Home</button>
+        <h2 id="editor-heading">🛠️ Edit Lesson Words</h2>
+        <button id="btn-reset-lesson" class="chip-action" type="button">↺ Reset to Default</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Add a Word to This Lesson</h3>
+            <p class="muted">Changes save automatically on this device and apply to all games, study cards, and printable worksheets.</p>
+          </div>
+        </div>
+        <form id="editor-add-form" class="custom-form">
+          <div class="form-row">
+            <label>
+              Word *
+              <input id="ed-word" type="text" required placeholder="e.g., vibrant" class="text-input" />
+            </label>
+            <label>
+              Part of Speech
+              <select id="ed-pos" class="text-input">
+                <option value="noun">noun</option>
+                <option value="verb">verb</option>
+                <option value="adj.">adj.</option>
+                <option value="adv.">adv.</option>
+                <option value="noun / verb">noun / verb</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            Definition *
+            <input id="ed-def" type="text" required placeholder="Bright, lively, and full of energy." class="text-input" />
+          </label>
+          <label>
+            Example Sentence * <small class="muted">(Include the word or ___)</small>
+            <input id="ed-sentence" type="text" required placeholder="The garden was filled with vibrant orange and purple flowers." class="text-input" />
+          </label>
+          <button type="submit" class="primary-btn">+ Add Word to Lesson</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Words in This Lesson (<span id="editor-word-count">0</span>)</h3>
+        </div>
+        <div id="editor-words-list" class="editor-words-list"></div>
+      </div>
+    </section>
+
     <!-- ==================== CUSTOM WORDS SCREEN ==================== -->
     <section id="screen-custom" class="screen">
       <div class="subscreen-header">
         <button class="ghost-btn" data-go-home>← Home</button>
-        <h2>✏️ My Custom Words</h2>
-        <button id="btn-add-sample-custom" class="chip-action">+ Load 3 Sample Words</button>
+        <h2>✏️ My Custom Words & Upload</h2>
+        <div class="quick-actions">
+          <button id="btn-download-template" class="chip-action" type="button">⬇️ CSV Template</button>
+          <button id="btn-add-sample-custom" class="chip-action" type="button">+ Load 3 Sample Words</button>
+        </div>
+      </div>
+
+      <!-- Bulk Upload / Paste Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>📤 Upload or Paste Your Own Word List</h3>
+            <p class="muted">Upload a <strong>.csv</strong> or <strong>.txt</strong> file (stays 100% on your device) or paste one word per line below.</p>
+          </div>
+        </div>
+
+        <div class="upload-box">
+          <label class="file-upload-label">
+            <span>📁 Choose .CSV or .TXT File</span>
+            <input id="custom-file-input" type="file" accept=".csv,.txt,text/csv,text/plain" />
+          </label>
+          <span class="muted">Format: <code>word, definition, example sentence</code> (or <code>word - definition</code>)</span>
+        </div>
+
+        <div class="bulk-paste-wrap">
+          <label for="bulk-paste-input" class="bulk-label">Or paste a list (one word per line):</label>
+          <textarea id="bulk-paste-input" class="text-input bulk-textarea" rows="4" placeholder="curious - Eager to learn or find out - The curious kitten peeked inside the box.&#10;generous - Happy to share with others - Leo was generous and shared his strawberries."></textarea>
+          <div class="quick-actions" style="margin-top: 8px;">
+            <button id="btn-import-paste" class="primary-btn" type="button">📥 Import Pasted Words</button>
+          </div>
+        </div>
       </div>
 
       <div class="panel">
-        <h3>Add a New Practice Word</h3>
-        <p class="muted">Parents or kids can add weekly spelling or vocabulary words! They work in Story Fill-In, Right or Silly?, and Study Cards.</p>
+        <h3>Add a Single Practice Word</h3>
+        <p class="muted">Add one word at a time with optional 2nd meaning or silly sentence.</p>
 
         <form id="custom-word-form" class="custom-form">
           <div class="form-row">
@@ -316,7 +400,10 @@
       <div class="panel">
         <div class="panel-header">
           <h3>Saved Custom Words (<span id="custom-list-count">0</span>)</h3>
-          <button id="btn-play-custom-now" class="chip-action hidden">Play Custom Words →</button>
+          <div class="quick-actions">
+            <button id="btn-clear-custom" class="delete-btn hidden" type="button">Clear All</button>
+            <button id="btn-play-custom-now" class="chip-action hidden" type="button">Play Custom Words →</button>
+          </div>
         </div>
         <div id="custom-words-list" class="custom-words-list"></div>
       </div>
