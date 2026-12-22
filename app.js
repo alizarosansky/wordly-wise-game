@@ -775,14 +775,15 @@
   function getStoryVariants(wordObj) {
     const variants = [];
     if (wordObj.blank) {
-      variants.push({ sentence: wordObj.blank, activeDef: wordObj.def, kind: "blank" });
+      variants.push({ sentence: wordObj.blank, activeDef: wordObj.def, answerWord: wordObj.word, kind: "blank" });
     }
     if (wordObj.blank2) {
-      variants.push({ sentence: wordObj.blank2, activeDef: wordObj.def2 || wordObj.def, kind: "blank2" });
+      const formWord = (wordObj.word2 && wordObj.word2.trim()) ? wordObj.word2.trim() : wordObj.word;
+      variants.push({ sentence: wordObj.blank2, activeDef: wordObj.def2 || wordObj.def, answerWord: formWord, kind: "blank2" });
     }
     const fromRight = makeExactBlankFromRight(wordObj);
     if (fromRight && fromRight !== wordObj.blank && fromRight !== wordObj.blank2) {
-      variants.push({ sentence: fromRight, activeDef: wordObj.def, kind: "rightBlank" });
+      variants.push({ sentence: fromRight, activeDef: wordObj.def, answerWord: wordObj.word, kind: "rightBlank" });
     }
     return variants;
   }
@@ -795,7 +796,8 @@
       if (filled1 !== wordObj.right) variants.push(filled1);
     }
     if (wordObj.blank2) {
-      const filled2 = wordObj.blank2.replace(/___+/g, wordObj.word);
+      const formWord = (wordObj.word2 && wordObj.word2.trim()) ? wordObj.word2.trim() : wordObj.word;
+      const filled2 = wordObj.blank2.replace(/___+/g, formWord);
       if (filled2 !== wordObj.right && !variants.includes(filled2)) variants.push(filled2);
     }
     return variants;
@@ -832,13 +834,15 @@
   function buildStoryQuestion(wordObj, pool, allWords) {
     const variants = getStoryVariants(wordObj);
     const chosen = pickFreshVariant(wordObj, "story", variants, (v) => v.kind);
+    const targetWord = chosen.answerWord || wordObj.word;
+    const targetObj = targetWord === wordObj.word ? wordObj : { ...wordObj, word: targetWord };
     return {
       type: "story",
-      wordObj,
+      wordObj: targetObj,
       sentence: chosen.sentence,
       activeDef: chosen.activeDef,
-      choices: pickDistractors(wordObj, pool, allWords, 3),
-      answer: wordObj.word,
+      choices: pickDistractors(targetObj, pool, allWords, 3),
+      answer: targetWord,
       speakText: chosen.sentence
     };
   }
@@ -917,7 +921,8 @@
 
     const roundLength = parseInt(document.getElementById("round-length").value, 10) || 8;
     const allWords = getAllBookWords();
-    const doublePoolSelected = pool.filter((w) => w.def2 && w.blank2);
+    // Double Meaning uses words where the SAME word has two meanings (not a different related form)
+    const doublePoolSelected = pool.filter((w) => w.def2 && w.blank2 && (!w.word2 || w.word2.toLowerCase() === w.word.toLowerCase()));
     const scopeKey = `g${state.grade}_${state.selectedLessons.slice().sort().join(",")}_${mode}`;
 
     const questions = [];
@@ -1856,7 +1861,7 @@
           <span class="pos-tag">${escapeHtml(w.lessonTitle)}</span>
         </div>
         <p class="word-card-def"><strong>1.</strong> ${escapeHtml(w.def)}</p>
-        ${w.def2 ? `<p class="word-card-def"><strong>2.</strong> ${escapeHtml(w.def2)}</p>` : ""}
+        ${w.def2 ? `<p class="word-card-def"><strong>${w.word2 ? `Also — ${escapeHtml(w.word2)}:` : "2."}</strong> ${escapeHtml(w.def2)}</p>` : ""}
         <p class="word-card-ex">"${escapeHtml(w.right)}"</p>
       `;
       card.querySelector(".icon-btn").addEventListener("click", () => {
@@ -1916,6 +1921,7 @@
       w: (linkObj.words || []).map((w) => {
         const item = { w: w.word, p: w.pos, d: w.def, b: w.blank, r: w.right, s: w.silly || "" };
         if (w.sillyWhy) item.y = w.sillyWhy;
+        if (w.word2) item.w2 = w.word2;
         if (w.def2) item.d2 = w.def2;
         if (w.blank2) item.b2 = w.blank2;
         return item;
@@ -2326,6 +2332,7 @@
       payload.w = words.map((w) => {
         const item = { w: w.word, p: w.pos, d: w.def, b: w.blank, r: w.right, s: w.silly || "" };
         if (w.sillyWhy) item.y = w.sillyWhy;
+        if (w.word2) item.w2 = w.word2;
         if (w.def2) item.d2 = w.def2;
         if (w.blank2) item.b2 = w.blank2;
         return item;
@@ -2457,9 +2464,9 @@
         <div class="editor-word-head">
           <div>
             <strong>${idx + 1}. ${escapeHtml(w.word)}</strong> <span class="pos-tag">${escapeHtml(w.pos)}</span>
-            ${w.def2 ? `<span class="pos-tag">🔀 2 meanings</span>` : ""}
+            ${w.word2 ? `<span class="pos-tag">🔄 Form: ${escapeHtml(w.word2)}</span>` : w.def2 ? `<span class="pos-tag">🔀 2 meanings</span>` : ""}
             <p class="muted"><strong>1.</strong> ${escapeHtml(w.def)}</p>
-            ${w.def2 ? `<p class="muted"><strong>2.</strong> ${escapeHtml(w.def2)}</p>` : ""}
+            ${w.def2 ? `<p class="muted"><strong>${w.word2 ? `${escapeHtml(w.word2)}:` : "2."}</strong> ${escapeHtml(w.def2)}</p>` : ""}
           </div>
           <div class="quick-actions">
             <button class="chip-action btn-toggle-edit" type="button">✏️ Edit</button>
@@ -2473,8 +2480,9 @@
           </div>
           <label>Definition #1 <input name="def" class="text-input" value="${escapeHtml(w.def)}" required /></label>
           <label>Fill-in-the-Blank Sentence #1 (use ___ for the blank) <input name="blank" class="text-input" value="${escapeHtml(w.blank)}" required /></label>
-          <label>Definition #2 <small class="muted">(Optional — enables 🔀 Double Meaning mode!)</small> <input name="def2" class="text-input" value="${escapeHtml(w.def2 || "")}" placeholder="Leave blank if word only has 1 meaning" /></label>
-          <label>Fill-in-the-Blank Sentence #2 <small class="muted">(Optional — include the word or ___)</small> <input name="blank2" class="text-input" value="${escapeHtml(w.blank2 || "")}" placeholder="Example sentence using Definition #2" /></label>
+          <label>Related Word Form / Tense <small class="muted">(Optional, e.g. "reliable" for "rely" — leave blank if same word with a 2nd meaning)</small> <input name="word2" class="text-input" value="${escapeHtml(w.word2 || "")}" placeholder="e.g., reliable (or leave blank)" /></label>
+          <label>Definition #2 <small class="muted">(Optional — 2nd meaning or meaning of the related form)</small> <input name="def2" class="text-input" value="${escapeHtml(w.def2 || "")}" placeholder="Leave blank if word only has 1 meaning" /></label>
+          <label>Fill-in-the-Blank Sentence #2 <small class="muted">(Optional — include the word/form or ___)</small> <input name="blank2" class="text-input" value="${escapeHtml(w.blank2 || "")}" placeholder="Example sentence using Definition #2 or the related form" /></label>
           <label>Correct Example Sentence <input name="right" class="text-input" value="${escapeHtml(w.right)}" required /></label>
           <label>Silly / Wrong-Context Sentence <input name="silly" class="text-input" value="${escapeHtml(w.silly || "")}" /></label>
           <div class="quick-actions">
@@ -2507,6 +2515,7 @@
         const newPos = String(fd.get("pos") || "noun").trim();
         const newDef = String(fd.get("def") || "").trim();
         const rawBlank = String(fd.get("blank") || "").trim();
+        const newWord2 = String(fd.get("word2") || "").trim();
         const newDef2 = String(fd.get("def2") || "").trim();
         const rawBlank2 = String(fd.get("blank2") || "").trim();
         const newRight = String(fd.get("right") || "").trim();
@@ -2525,11 +2534,18 @@
           sillyWhy: arr[idx].sillyWhy || `Remember, "${newWord}" means: ${newDef}`
         };
         if (newDef2) {
+          const target2 = newWord2 || newWord;
+          if (newWord2 && newWord2.toLowerCase() !== newWord.toLowerCase()) {
+            updated.word2 = newWord2;
+          } else {
+            delete updated.word2;
+          }
           updated.def2 = newDef2;
           updated.blank2 = rawBlank2
-            ? makeBlankFromSentence(rawBlank2, newWord)
-            : `Which word also means "${newDef2}"? Answer: ___.`;
+            ? makeBlankFromSentence(rawBlank2, target2)
+            : `Which word means "${newDef2}"? Answer: ___.`;
         } else {
+          delete updated.word2;
           delete updated.def2;
           delete updated.blank2;
         }
@@ -2640,6 +2656,7 @@
         right: item.r || `We practiced the word ${item.w}.`,
         silly: item.s || `I put a giant ${item.w} in my shoe and flew to Mars.`,
         sillyWhy: item.y || `Remember, "${item.w}" means: ${item.d || ""}`,
+        word2: item.w2 || undefined,
         def2: item.d2 || undefined,
         blank2: item.b2 || undefined
       }));
@@ -3739,6 +3756,7 @@
       const pos = document.getElementById("ta-pos").value;
       const def = document.getElementById("ta-def").value.trim();
       const rawSentence = document.getElementById("ta-sentence").value.trim();
+      const word2 = (document.getElementById("ta-word2").value || "").trim();
       const def2 = (document.getElementById("ta-def2").value || "").trim();
       const rawSentence2 = (document.getElementById("ta-sentence2").value || "").trim();
       if (!word || !def || !rawSentence) return;
@@ -3755,10 +3773,14 @@
         sillyWhy: `That sentence was silly! "${word}" actually means: ${def}`
       };
       if (def2) {
+        const target2 = word2 || word;
+        if (word2 && word2.toLowerCase() !== word.toLowerCase()) {
+          entry.word2 = word2;
+        }
         entry.def2 = def2;
         entry.blank2 = rawSentence2
-          ? makeBlankFromSentence(rawSentence2, word)
-          : `Which word also means "${def2}"? Answer: ___.`;
+          ? makeBlankFromSentence(rawSentence2, target2)
+          : `Which word means "${def2}"? Answer: ___.`;
       }
       arr.push(entry);
       saveState();
