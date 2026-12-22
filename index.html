@@ -605,18 +605,40 @@
             <input id="ta-sentence" type="text" required placeholder="The garden was filled with vibrant orange and purple flowers." class="text-input" />
           </label>
           <details class="optional-fields">
-            <summary>+ Optional: Add a 2nd Meaning or Related Word Form (e.g. rely → reliable)</summary>
-            <label>
-              Related Word Form / Tense <small class="muted">(Leave blank if same word with a 2nd meaning)</small>
-              <input id="ta-word2" type="text" placeholder="e.g., reliable (or leave blank for habit)" class="text-input" />
-            </label>
+            <summary>+ Optional: Add a 2nd Meaning (same word, e.g. habit)</summary>
             <label>
               2nd Definition
-              <input id="ta-def2" type="text" placeholder="e.g., Dependable; able to be counted on." class="text-input" />
+              <input id="ta-def2" type="text" placeholder="e.g., A special kind of clothing worn by certain groups." class="text-input" />
             </label>
             <label>
-              2nd Example Sentence <small class="muted">(Include the word/form or ___)</small>
-              <input id="ta-sentence2" type="text" placeholder="e.g., Maya is a reliable friend who always keeps her promises." class="text-input" />
+              2nd Example Sentence <small class="muted">(Include the word or ___)</small>
+              <input id="ta-sentence2" type="text" placeholder="e.g., The rider wore a neat dark riding habit for the horse show." class="text-input" />
+            </label>
+          </details>
+          <details class="optional-fields">
+            <summary>+ Optional: Add a Related Word Form / Tense (e.g. rely → reliable)</summary>
+            <div class="form-row">
+              <label>
+                Related Word Form
+                <input id="ta-form-word" type="text" placeholder="e.g., reliable" class="text-input" />
+              </label>
+              <label>
+                Part of Speech
+                <select id="ta-form-pos" class="text-input">
+                  <option value="adj.">adj.</option>
+                  <option value="noun">noun</option>
+                  <option value="verb">verb</option>
+                  <option value="adv.">adv.</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Definition for Related Form
+              <input id="ta-form-def" type="text" placeholder="e.g., Dependable; able to be counted on." class="text-input" />
+            </label>
+            <label>
+              Example Sentence for Related Form <small class="muted">(Include the related word or ___)</small>
+              <input id="ta-form-sentence" type="text" placeholder="e.g., Maya is a reliable friend who always keeps her promises." class="text-input" />
             </label>
           </details>
           <div class="quick-actions">
@@ -871,7 +893,7 @@
 
   <!-- Curriculum Data & App Script -->
   <script src="data/grade3.js?v=2"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
   <script data-goatcounter="https://alizarosansky.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
