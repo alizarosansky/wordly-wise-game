@@ -2457,7 +2457,9 @@
         <div class="editor-word-head">
           <div>
             <strong>${idx + 1}. ${escapeHtml(w.word)}</strong> <span class="pos-tag">${escapeHtml(w.pos)}</span>
-            <p class="muted">${escapeHtml(w.def)}</p>
+            ${w.def2 ? `<span class="pos-tag">🔀 2 meanings</span>` : ""}
+            <p class="muted"><strong>1.</strong> ${escapeHtml(w.def)}</p>
+            ${w.def2 ? `<p class="muted"><strong>2.</strong> ${escapeHtml(w.def2)}</p>` : ""}
           </div>
           <div class="quick-actions">
             <button class="chip-action btn-toggle-edit" type="button">✏️ Edit</button>
@@ -2469,8 +2471,10 @@
             <label>Word <input name="word" class="text-input" value="${escapeHtml(w.word)}" required /></label>
             <label>Part of Speech <input name="pos" class="text-input" value="${escapeHtml(w.pos)}" required /></label>
           </div>
-          <label>Definition <input name="def" class="text-input" value="${escapeHtml(w.def)}" required /></label>
-          <label>Fill-in-the-Blank Sentence (use ___ for the blank) <input name="blank" class="text-input" value="${escapeHtml(w.blank)}" required /></label>
+          <label>Definition #1 <input name="def" class="text-input" value="${escapeHtml(w.def)}" required /></label>
+          <label>Fill-in-the-Blank Sentence #1 (use ___ for the blank) <input name="blank" class="text-input" value="${escapeHtml(w.blank)}" required /></label>
+          <label>Definition #2 <small class="muted">(Optional — enables 🔀 Double Meaning mode!)</small> <input name="def2" class="text-input" value="${escapeHtml(w.def2 || "")}" placeholder="Leave blank if word only has 1 meaning" /></label>
+          <label>Fill-in-the-Blank Sentence #2 <small class="muted">(Optional — include the word or ___)</small> <input name="blank2" class="text-input" value="${escapeHtml(w.blank2 || "")}" placeholder="Example sentence using Definition #2" /></label>
           <label>Correct Example Sentence <input name="right" class="text-input" value="${escapeHtml(w.right)}" required /></label>
           <label>Silly / Wrong-Context Sentence <input name="silly" class="text-input" value="${escapeHtml(w.silly || "")}" /></label>
           <div class="quick-actions">
@@ -2503,12 +2507,14 @@
         const newPos = String(fd.get("pos") || "noun").trim();
         const newDef = String(fd.get("def") || "").trim();
         const rawBlank = String(fd.get("blank") || "").trim();
+        const newDef2 = String(fd.get("def2") || "").trim();
+        const rawBlank2 = String(fd.get("blank2") || "").trim();
         const newRight = String(fd.get("right") || "").trim();
         const newSilly = String(fd.get("silly") || "").trim();
         if (!newWord || !newDef || !rawBlank || !newRight) return;
 
         const arr = ensureTeacherOverrideCopy();
-        arr[idx] = {
+        const updated = {
           ...arr[idx],
           word: newWord,
           pos: newPos,
@@ -2518,6 +2524,16 @@
           silly: newSilly || arr[idx].silly || `I put a giant ${newWord} inside my backpack and flew to Mars.`,
           sillyWhy: arr[idx].sillyWhy || `Remember, "${newWord}" means: ${newDef}`
         };
+        if (newDef2) {
+          updated.def2 = newDef2;
+          updated.blank2 = rawBlank2
+            ? makeBlankFromSentence(rawBlank2, newWord)
+            : `Which word also means "${newDef2}"? Answer: ___.`;
+        } else {
+          delete updated.def2;
+          delete updated.blank2;
+        }
+        arr[idx] = updated;
         saveState();
         renderHeader();
         renderLessonGrid();
@@ -3723,10 +3739,12 @@
       const pos = document.getElementById("ta-pos").value;
       const def = document.getElementById("ta-def").value.trim();
       const rawSentence = document.getElementById("ta-sentence").value.trim();
+      const def2 = (document.getElementById("ta-def2").value || "").trim();
+      const rawSentence2 = (document.getElementById("ta-sentence2").value || "").trim();
       if (!word || !def || !rawSentence) return;
 
       const arr = ensureTeacherOverrideCopy();
-      arr.push({
+      const entry = {
         id: `tw_${Date.now()}`,
         word,
         pos,
@@ -3735,7 +3753,14 @@
         right: rawSentence.replace(/___+/g, word),
         silly: `I put a giant ${word} inside my pocket and rode a pancake to the moon.`,
         sillyWhy: `That sentence was silly! "${word}" actually means: ${def}`
-      });
+      };
+      if (def2) {
+        entry.def2 = def2;
+        entry.blank2 = rawSentence2
+          ? makeBlankFromSentence(rawSentence2, word)
+          : `Which word also means "${def2}"? Answer: ___.`;
+      }
+      arr.push(entry);
       saveState();
       renderHeader();
       renderLessonGrid();
