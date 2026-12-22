@@ -164,6 +164,30 @@
             <p>An adventure round combining Story Fill-In, Right or Silly?, and Double Meaning.</p>
             <span class="mode-cta">Start Adventure →</span>
           </button>
+
+          <button class="mode-card mode-lightning" data-mode="lightning">
+            <span class="new-pill">NEW!</span>
+            <span class="mode-icon">⚡</span>
+            <h3>Word Zap!</h3>
+            <p>60-second lightning race! Match clues fast to build x2, x3, and x4 combos!</p>
+            <span class="mode-cta">Start 60s Race →</span>
+          </button>
+
+          <button class="mode-card mode-match" data-mode="match">
+            <span class="new-pill">NEW!</span>
+            <span class="mode-icon">🧩</span>
+            <h3>Word Match-Up</h3>
+            <p>Tap a vocabulary word and its matching clue tile to clear the whole board!</p>
+            <span class="mode-cta">Play Match-Up →</span>
+          </button>
+
+          <button class="mode-card mode-mystery" data-mode="mystery">
+            <span class="new-pill">NEW!</span>
+            <span class="mode-icon">🔤</span>
+            <h3>Mystery Word</h3>
+            <p>Use the context sentence to guess the secret vocabulary word letter by letter!</p>
+            <span class="mode-cta">Solve Mystery →</span>
+          </button>
         </div>
       </div>
     </section>
@@ -217,6 +241,119 @@
           <p id="feedback-body" class="feedback-body"></p>
           <div class="feedback-actions">
             <button id="btn-next-question" class="primary-btn">Next Question →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== WORD ZAP! (60s LIGHTNING RACE) ==================== -->
+    <section id="screen-lightning" class="screen">
+      <div class="game-top">
+        <button id="btn-exit-lightning" class="ghost-btn" type="button">← Home</button>
+        <div class="progress-wrap">
+          <div class="progress-bar">
+            <div id="lightning-timer-fill" class="progress-fill" style="width: 100%"></div>
+          </div>
+          <span id="lightning-timer-label" class="progress-label">⏱️ 60s</span>
+        </div>
+        <div class="game-live-stats">
+          <span class="live-badge" id="lightning-combo">⚡ x1</span>
+          <span class="live-badge" id="lightning-score">🏆 0</span>
+        </div>
+      </div>
+
+      <div class="game-card lightning-card">
+        <div class="game-card-head">
+          <span class="mode-tag">⚡ Word Zap! 60s Race</span>
+          <span id="lightning-best-tag" class="lesson-tag">Best: 0</span>
+          <button id="btn-lightning-read" class="read-btn" type="button">🔊 Hear Clue</button>
+        </div>
+
+        <p class="question-instruction">Tap the matching word as fast as you can!</p>
+        <div id="lightning-prompt" class="question-prompt"></div>
+        <div id="lightning-flash" class="lightning-flash hidden"></div>
+        <div id="lightning-choices" class="choices-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== WORD MATCH-UP BOARD ==================== -->
+    <section id="screen-match" class="screen">
+      <div class="game-top">
+        <button id="btn-exit-match" class="ghost-btn" type="button">← Home</button>
+        <div class="progress-wrap">
+          <div class="progress-bar">
+            <div id="match-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="match-progress-label" class="progress-label">Board 1 / 2</span>
+        </div>
+        <div class="game-live-stats">
+          <span class="live-badge" id="match-timer">⏱️ 0s</span>
+          <span class="live-badge" id="match-stars">⭐ 0</span>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-card-head">
+          <span class="mode-tag">🧩 Word Match-Up</span>
+          <span id="match-status-tag" class="lesson-tag">Tap 1 word + 1 matching clue</span>
+        </div>
+
+        <div class="match-columns">
+          <div>
+            <p class="match-col-label">Vocabulary Words</p>
+            <div id="match-words-col" class="match-col"></div>
+          </div>
+          <div>
+            <p class="match-col-label">Clues &amp; Meanings</p>
+            <div id="match-clues-col" class="match-col"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MYSTERY WORD (LETTER DETECTIVE) ==================== -->
+    <section id="screen-mystery" class="screen">
+      <div class="game-top">
+        <button id="btn-exit-mystery" class="ghost-btn" type="button">← Home</button>
+        <div class="progress-wrap">
+          <div class="progress-bar">
+            <div id="mystery-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="mystery-progress-label" class="progress-label">1 / 5</span>
+        </div>
+        <div class="game-live-stats">
+          <span class="live-badge" id="mystery-hearts">❤️❤️❤️❤️❤️❤️</span>
+          <span class="live-badge" id="mystery-stars">⭐ 0</span>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-card-head">
+          <span class="mode-tag">🔤 Mystery Word</span>
+          <span id="mystery-pos-tag" class="lesson-tag">noun</span>
+          <button id="btn-mystery-read" class="read-btn" type="button">🔊 Hear Clue</button>
+        </div>
+
+        <p class="question-instruction">Read the context clue and guess the secret word letter by letter! (You can also type on your keyboard.)</p>
+        <div id="mystery-prompt" class="question-prompt"></div>
+
+        <div class="hint-row">
+          <button id="btn-mystery-hint" class="hint-btn" type="button">💡 Show Definition Clue</button>
+          <p id="mystery-hint-text" class="hint-text hidden"></p>
+        </div>
+
+        <div id="mystery-slots" class="mystery-slots" aria-label="Mystery word letters"></div>
+
+        <div id="mystery-keyboard" class="mystery-keyboard"></div>
+
+        <div id="mystery-feedback" class="feedback-box hidden">
+          <div class="feedback-head">
+            <span id="mystery-fb-icon" class="feedback-icon">🎉</span>
+            <strong id="mystery-fb-title">You solved it!</strong>
+          </div>
+          <p id="mystery-fb-body" class="feedback-body"></p>
+          <div class="feedback-actions">
+            <button id="btn-mystery-next" class="primary-btn" type="button">Next Mystery Word →</button>
           </div>
         </div>
       </div>

@@ -150,6 +150,7 @@
     unlockedBadges: [],
     lessonStars: {}, // lessonId -> stars earned
     lessonOverrides: {}, // "g3_1" -> custom array of word objects
+    lightningBest: 0,
     classCode: null, // e.g. "OWL-482"
     teacherPinHash: null, // salted hash of 4-digit teacher PIN
     savedLinks: [], // [{ slug, title, grade, lessonId, words, cloudSynced, updatedAt }]
@@ -159,6 +160,10 @@
   let state = loadState();
   let currentRound = null;
   let currentWorksheet = null;
+  let lightningState = null;
+  let matchState = null;
+  let mysteryState = null;
+  let lastPlayedMode = "story";
   let teacherGrade = state.grade || 3;
   let teacherLessonId = 1;
   let teacherUnlocked = false;
@@ -496,7 +501,21 @@
     }
   }
 
+  function stopArcadeTimers() {
+    if (lightningState && lightningState.timerId) {
+      clearInterval(lightningState.timerId);
+      lightningState.timerId = null;
+    }
+    if (matchState && matchState.timerId) {
+      clearInterval(matchState.timerId);
+      matchState.timerId = null;
+    }
+  }
+
   function showScreen(id) {
+    if (id !== "screen-lightning" && id !== "screen-match") {
+      stopArcadeTimers();
+    }
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
     const target = document.getElementById(id);
     if (target) target.classList.add("active");
@@ -876,6 +895,20 @@
   }
 
   function startRound(mode) {
+    lastPlayedMode = mode;
+    if (mode === "lightning") {
+      startLightningGame();
+      return;
+    }
+    if (mode === "match") {
+      startMatchGame();
+      return;
+    }
+    if (mode === "mystery") {
+      startMysteryGame();
+      return;
+    }
+
     const pool = getSelectedWords();
     if (pool.length === 0) {
       showToast("Please pick at least one lesson first!");
@@ -1257,6 +1290,540 @@
     showScreen("screen-results");
     sfxFanfare();
     launchConfetti(perfect ? 100 : 55);
+  }
+
+  // ==================== NEW ARCADE GAME 1: WORD ZAP! (60s RACE) ====================
+  function startLightningGame() {
+    const pool = getSelectedWords();
+    if (pool.length === 0) {
+      showToast("Please pick a lesson first!");
+      return;
+    }
+    stopArcadeTimers();
+
+    lightningState = {
+      pool,
+      allWords: getAllBookWords(),
+      timeLeft: 60,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      correct: 0,
+      total: 0,
+      starsEarned: 0,
+      missed: [],
+      currentQ: null,
+      locked: false,
+      timerId: null
+    };
+
+    document.getElementById("lightning-best-tag").textContent = `Best: ${state.lightningBest || 0}`;
+    document.getElementById("lightning-flash").classList.add("hidden");
+    showScreen("screen-lightning");
+    nextLightningQuestion();
+    updateLightningHud();
+
+    lightningState.timerId = setInterval(() => {
+      if (!lightningState) return;
+      lightningState.timeLeft--;
+      updateLightningHud();
+      if (lightningState.timeLeft <= 0) {
+        finishLightningGame();
+      }
+    }, 1000);
+  }
+
+  function updateLightningHud() {
+    if (!lightningState) return;
+    const mult = Math.min(4, 1 + Math.floor(lightningState.combo / 3));
+    const pct = Math.max(0, Math.round((lightningState.timeLeft / 60) * 100));
+    document.getElementById("lightning-timer-fill").style.width = `${pct}%`;
+    document.getElementById("lightning-timer-label").textContent = `⏱️ ${lightningState.timeLeft}s`;
+    const comboEl = document.getElementById("lightning-combo");
+    comboEl.textContent = `⚡ x${mult}`;
+    comboEl.classList.toggle("hot-streak", mult >= 2);
+    document.getElementById("lightning-score").textContent = `🏆 ${lightningState.score}`;
+  }
+
+  function nextLightningQuestion() {
+    if (!lightningState) return;
+    lightningState.locked = false;
+    const w = lightningState.pool[Math.floor(Math.random() * lightningState.pool.length)];
+    const useContext = Math.random() < 0.55;
+    let promptHtml, speakStr;
+    if (useContext) {
+      const variants = getStoryVariants(w);
+      const picked = variants[Math.floor(Math.random() * variants.length)];
+      promptHtml = formatBlankSentence(picked.sentence);
+      speakStr = picked.sentence;
+    } else {
+      promptHtml = `<strong>Meaning (${escapeHtml(w.pos)}):</strong> ${escapeHtml(w.def)}`;
+      speakStr = w.def;
+    }
+
+    const choices = pickDistractors(w, lightningState.pool, lightningState.allWords, 3);
+    lightningState.currentQ = { wordObj: w, choices, speakStr };
+
+    document.getElementById("lightning-prompt").innerHTML = promptHtml;
+    const grid = document.getElementById("lightning-choices");
+    grid.innerHTML = "";
+    choices.forEach((choice, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-btn";
+      btn.innerHTML = `<span class="choice-letter">${String.fromCharCode(65 + idx)}</span><span>${escapeHtml(choice)}</span>`;
+      btn.addEventListener("click", () => handleLightningChoice(choice, btn));
+      grid.appendChild(btn);
+    });
+  }
+
+  function handleLightningChoice(choice, btn) {
+    if (!lightningState || lightningState.locked) return;
+    lightningState.locked = true;
+    lightningState.total++;
+
+    const q = lightningState.currentQ;
+    const isCorrect = choice === q.wordObj.word;
+    const flash = document.getElementById("lightning-flash");
+
+    if (isCorrect) {
+      lightningState.correct++;
+      lightningState.combo++;
+      if (lightningState.combo > lightningState.maxCombo) lightningState.maxCombo = lightningState.combo;
+      if (lightningState.combo > state.bestStreak) state.bestStreak = lightningState.combo;
+      const mult = Math.min(4, 1 + Math.floor((lightningState.combo - 1) / 3));
+      const pts = 10 * mult;
+      lightningState.score += pts;
+      btn.classList.add("correct");
+      sfxCorrect(lightningState.combo);
+      spawnStarPop(btn, `${pts}⚡`);
+      flash.className = "lightning-flash good";
+      flash.textContent = mult > 1 ? `⚡ ZAP! +${pts} pts (x${mult} Combo!)` : `⚡ ZAP! +${pts} pts!`;
+    } else {
+      lightningState.combo = 0;
+      lightningState.missed.push(q.wordObj);
+      btn.classList.add("wrong");
+      sfxWrong();
+      flash.className = "lightning-flash oops";
+      flash.textContent = `Oops! That one was "${q.wordObj.word}"`;
+    }
+
+    updateLightningHud();
+    setTimeout(() => {
+      if (lightningState && lightningState.timeLeft > 0) {
+        nextLightningQuestion();
+      }
+    }, isCorrect ? 260 : 650);
+  }
+
+  function finishLightningGame() {
+    stopArcadeTimers();
+    const s = lightningState;
+    if (!s) return;
+    lightningState = null;
+
+    const earnedStars = Math.max(1, Math.min(20, Math.floor(s.score / 25) + (s.correct > 0 ? 2 : 0)));
+    const newBest = s.score > (state.lightningBest || 0);
+    if (newBest) state.lightningBest = s.score;
+    state.stars += earnedStars;
+    state.lifetimeStars = (state.lifetimeStars || 0) + earnedStars;
+    state.roundsPlayed++;
+    saveState();
+    renderHeader();
+
+    showArcadeResults({
+      heading: newBest ? `⚡ New High Score: ${s.score} pts!` : `⚡ Word Zap Complete!`,
+      subtitle: `You zapped ${s.correct} words in 60 seconds!`,
+      scoreText: `${s.score} pts`,
+      starsText: `+${earnedStars} ⭐`,
+      streakText: `🔥 ${s.maxCombo}`,
+      missed: s.missed
+    });
+  }
+
+  // ==================== NEW ARCADE GAME 2: WORD MATCH-UP BOARD ====================
+  function startMatchGame() {
+    const pool = getSelectedWords();
+    if (pool.length === 0) {
+      showToast("Please pick a lesson first!");
+      return;
+    }
+    stopArcadeTimers();
+
+    const shuffled = shuffle(pool);
+    const boardSize = Math.min(5, shuffled.length);
+    const boards = [];
+    for (let i = 0; i < shuffled.length; i += boardSize) {
+      const slice = shuffled.slice(i, i + boardSize);
+      if (slice.length >= 2) boards.push(slice);
+    }
+    if (boards.length === 0) boards.push(shuffled);
+
+    matchState = {
+      boards: boards.slice(0, 2), // Up to 2 crisp boards (10 words)
+      boardIdx: 0,
+      selectedWord: null,
+      selectedClue: null,
+      matchedSet: new Set(),
+      seconds: 0,
+      mistakes: 0,
+      starsEarned: 0,
+      missed: [],
+      timerId: null
+    };
+
+    showScreen("screen-match");
+    renderMatchBoard();
+
+    matchState.timerId = setInterval(() => {
+      if (!matchState) return;
+      matchState.seconds++;
+      document.getElementById("match-timer").textContent = `⏱️ ${matchState.seconds}s`;
+    }, 1000);
+  }
+
+  function renderMatchBoard() {
+    if (!matchState) return;
+    const boardWords = matchState.boards[matchState.boardIdx];
+    matchState.selectedWord = null;
+    matchState.selectedClue = null;
+    matchState.matchedSet = new Set();
+
+    const totalBoards = matchState.boards.length;
+    document.getElementById("match-progress-label").textContent = `Board ${matchState.boardIdx + 1} / ${totalBoards}`;
+    document.getElementById("match-progress-fill").style.width = `${Math.round((matchState.boardIdx / totalBoards) * 100)}%`;
+    document.getElementById("match-stars").textContent = `⭐ ${matchState.starsEarned}`;
+    document.getElementById("match-status-tag").textContent = `${boardWords.length} pairs left on this board`;
+
+    const wordsCol = document.getElementById("match-words-col");
+    const cluesCol = document.getElementById("match-clues-col");
+    wordsCol.innerHTML = "";
+    cluesCol.innerHTML = "";
+
+    shuffle(boardWords).forEach((w) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "match-tile word-tile";
+      btn.textContent = w.word;
+      btn.dataset.word = w.word;
+      btn.addEventListener("click", () => selectMatchTile("word", w, btn));
+      wordsCol.appendChild(btn);
+    });
+
+    shuffle(boardWords).forEach((w) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "match-tile clue-tile";
+      btn.textContent = w.def;
+      btn.dataset.word = w.word;
+      btn.addEventListener("click", () => selectMatchTile("clue", w, btn));
+      cluesCol.appendChild(btn);
+    });
+  }
+
+  function selectMatchTile(kind, wordObj, btn) {
+    if (!matchState || btn.disabled) return;
+
+    if (kind === "word") {
+      document.querySelectorAll("#match-words-col .match-tile").forEach((b) => b.classList.remove("selected"));
+      matchState.selectedWord = { wordObj, btn };
+      btn.classList.add("selected");
+    } else {
+      document.querySelectorAll("#match-clues-col .match-tile").forEach((b) => b.classList.remove("selected"));
+      matchState.selectedClue = { wordObj, btn };
+      btn.classList.add("selected");
+    }
+
+    if (matchState.selectedWord && matchState.selectedClue) {
+      const wSel = matchState.selectedWord;
+      const cSel = matchState.selectedClue;
+      matchState.selectedWord = null;
+      matchState.selectedClue = null;
+
+      if (wSel.wordObj.word === cSel.wordObj.word) {
+        wSel.btn.classList.remove("selected");
+        cSel.btn.classList.remove("selected");
+        wSel.btn.classList.add("matched");
+        cSel.btn.classList.add("matched");
+        wSel.btn.disabled = true;
+        cSel.btn.disabled = true;
+        matchState.matchedSet.add(wSel.wordObj.word);
+        matchState.starsEarned += 1;
+        state.stars += 1;
+        state.lifetimeStars = (state.lifetimeStars || 0) + 1;
+        saveState();
+        renderHeader();
+        sfxCorrect(matchState.matchedSet.size);
+        spawnStarPop(wSel.btn, 1);
+
+        const boardWords = matchState.boards[matchState.boardIdx];
+        const remaining = boardWords.length - matchState.matchedSet.size;
+        document.getElementById("match-stars").textContent = `⭐ ${matchState.starsEarned}`;
+        document.getElementById("match-status-tag").textContent =
+          remaining > 0 ? `${remaining} pair${remaining === 1 ? "" : "s"} left!` : "Board cleared! 🎉";
+
+        if (remaining === 0) {
+          setTimeout(() => {
+            if (!matchState) return;
+            if (matchState.boardIdx + 1 < matchState.boards.length) {
+              matchState.boardIdx++;
+              launchConfetti(30);
+              renderMatchBoard();
+            } else {
+              finishMatchGame();
+            }
+          }, 550);
+        }
+      } else {
+        matchState.mistakes++;
+        matchState.missed.push(wSel.wordObj);
+        wSel.btn.classList.remove("selected");
+        cSel.btn.classList.remove("selected");
+        wSel.btn.classList.add("wrong-pair");
+        cSel.btn.classList.add("wrong-pair");
+        sfxWrong();
+        setTimeout(() => {
+          wSel.btn.classList.remove("wrong-pair");
+          cSel.btn.classList.remove("wrong-pair");
+        }, 420);
+      }
+    }
+  }
+
+  function finishMatchGame() {
+    stopArcadeTimers();
+    const s = matchState;
+    if (!s) return;
+    matchState = null;
+
+    const totalPairs = s.boards.reduce((acc, b) => acc + b.length, 0);
+    const perfectBonus = s.mistakes === 0 ? 3 : 0;
+    if (perfectBonus > 0) {
+      s.starsEarned += perfectBonus;
+      state.stars += perfectBonus;
+      state.lifetimeStars = (state.lifetimeStars || 0) + perfectBonus;
+    }
+    state.roundsPlayed++;
+    saveState();
+    renderHeader();
+
+    showArcadeResults({
+      heading: s.mistakes === 0 ? "🧩 Flawless Match-Up!" : "🧩 Board Cleared!",
+      subtitle: `You matched all ${totalPairs} pairs in ${s.seconds} seconds${perfectBonus ? " (+3 perfect bonus ⭐!)" : ""}!`,
+      scoreText: `${totalPairs} pairs`,
+      starsText: `+${s.starsEarned} ⭐`,
+      streakText: `⏱️ ${s.seconds}s`,
+      missed: s.missed
+    });
+  }
+
+  // ==================== NEW ARCADE GAME 3: MYSTERY WORD ====================
+  function startMysteryGame() {
+    const pool = getSelectedWords();
+    if (pool.length === 0) {
+      showToast("Please pick a lesson first!");
+      return;
+    }
+    stopArcadeTimers();
+
+    const count = Math.min(5, pool.length);
+    mysteryState = {
+      words: shuffle(pool).slice(0, count),
+      idx: 0,
+      guessed: new Set(),
+      hearts: 6,
+      solved: 0,
+      starsEarned: 0,
+      roundDone: false,
+      missed: []
+    };
+
+    showScreen("screen-mystery");
+    renderMysteryWord();
+  }
+
+  function renderMysteryWord() {
+    if (!mysteryState) return;
+    const w = mysteryState.words[mysteryState.idx];
+    mysteryState.guessed = new Set();
+    mysteryState.hearts = 6;
+    mysteryState.roundDone = false;
+
+    const total = mysteryState.words.length;
+    document.getElementById("mystery-progress-label").textContent = `${mysteryState.idx + 1} / ${total}`;
+    document.getElementById("mystery-progress-fill").style.width = `${Math.round((mysteryState.idx / total) * 100)}%`;
+    document.getElementById("mystery-pos-tag").textContent = w.pos;
+    document.getElementById("mystery-stars").textContent = `⭐ ${mysteryState.starsEarned}`;
+    document.getElementById("mystery-hearts").textContent = "❤️".repeat(mysteryState.hearts);
+
+    const variants = getStoryVariants(w);
+    const picked = variants[Math.floor(Math.random() * variants.length)];
+    mysteryState.currentSentence = picked.sentence;
+    document.getElementById("mystery-prompt").innerHTML = formatBlankSentence(picked.sentence);
+    document.getElementById("mystery-hint-text").textContent = `Definition: ${w.def}`;
+    document.getElementById("mystery-hint-text").classList.add("hidden");
+    document.getElementById("mystery-feedback").className = "feedback-box hidden";
+
+    renderMysterySlots(false);
+    renderMysteryKeyboard();
+  }
+
+  function renderMysterySlots(revealAll) {
+    if (!mysteryState) return;
+    const word = mysteryState.words[mysteryState.idx].word;
+    const slotsEl = document.getElementById("mystery-slots");
+    slotsEl.innerHTML = "";
+    for (const ch of word) {
+      const slot = document.createElement("div");
+      if (!/[a-z]/i.test(ch)) {
+        slot.className = "letter-slot space-slot";
+        slot.textContent = ch;
+      } else {
+        const lower = ch.toLowerCase();
+        const isGuessed = mysteryState.guessed.has(lower);
+        slot.className = `letter-slot${isGuessed ? " revealed" : revealAll ? " missed-reveal" : ""}`;
+        slot.textContent = isGuessed || revealAll ? ch.toUpperCase() : "";
+      }
+      slotsEl.appendChild(slot);
+    }
+  }
+
+  function renderMysteryKeyboard() {
+    const kb = document.getElementById("mystery-keyboard");
+    kb.innerHTML = "";
+    const letters = "QWERTYUIOPASDFGHJKLZXCVBNM";
+    for (const ch of letters) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "key-btn";
+      btn.textContent = ch;
+      btn.dataset.letter = ch.toLowerCase();
+      btn.addEventListener("click", () => guessMysteryLetter(ch.toLowerCase(), btn));
+      kb.appendChild(btn);
+    }
+  }
+
+  function guessMysteryLetter(letter, btnEl = null) {
+    if (!mysteryState || mysteryState.roundDone) return;
+    if (mysteryState.guessed.has(letter)) return;
+
+    const btn = btnEl || document.querySelector(`#mystery-keyboard .key-btn[data-letter="${letter}"]`);
+    const w = mysteryState.words[mysteryState.idx];
+    const targetLower = w.word.toLowerCase();
+    mysteryState.guessed.add(letter);
+
+    if (targetLower.includes(letter)) {
+      if (btn) { btn.classList.add("hit"); btn.disabled = true; }
+      sfxCorrect(1);
+      renderMysterySlots(false);
+
+      // Check win
+      const allLettersRevealed = [...targetLower].every((ch) => !/[a-z]/.test(ch) || mysteryState.guessed.has(ch));
+      if (allLettersRevealed) {
+        finishSingleMystery(true, btn);
+      }
+    } else {
+      if (btn) { btn.classList.add("miss"); btn.disabled = true; }
+      mysteryState.hearts = Math.max(0, mysteryState.hearts - 1);
+      document.getElementById("mystery-hearts").textContent =
+        "❤️".repeat(mysteryState.hearts) + "🤍".repeat(6 - mysteryState.hearts);
+      sfxWrong();
+      if (mysteryState.hearts <= 0) {
+        finishSingleMystery(false, btn);
+      }
+    }
+  }
+
+  function finishSingleMystery(won, anchorBtn) {
+    mysteryState.roundDone = true;
+    const w = mysteryState.words[mysteryState.idx];
+    document.querySelectorAll("#mystery-keyboard .key-btn").forEach((b) => { b.disabled = true; });
+    renderMysterySlots(true);
+    document.getElementById("mystery-prompt").innerHTML = formatBlankSentence(mysteryState.currentSentence, w.word);
+
+    const fb = document.getElementById("mystery-feedback");
+    const icon = document.getElementById("mystery-fb-icon");
+    const title = document.getElementById("mystery-fb-title");
+    const body = document.getElementById("mystery-fb-body");
+    const nextBtn = document.getElementById("btn-mystery-next");
+
+    if (won) {
+      mysteryState.solved++;
+      const bonus = mysteryState.hearts >= 5 ? 3 : 2;
+      mysteryState.starsEarned += bonus;
+      state.stars += bonus;
+      state.lifetimeStars = (state.lifetimeStars || 0) + bonus;
+      saveState();
+      renderHeader();
+      sfxCorrect(4);
+      spawnStarPop(anchorBtn || document.getElementById("mystery-slots"), bonus);
+      fb.className = "feedback-box is-correct";
+      icon.textContent = "🎉";
+      title.textContent = `You solved "${w.word}"! (+${bonus} ⭐)`;
+    } else {
+      mysteryState.missed.push(w);
+      fb.className = "feedback-box is-wrong";
+      icon.textContent = "💡";
+      title.textContent = `The mystery word was "${w.word}"!`;
+    }
+
+    body.innerHTML = `<strong>${escapeHtml(w.word)}</strong> (${escapeHtml(w.pos)}): ${escapeHtml(w.def)}`;
+    document.getElementById("mystery-stars").textContent = `⭐ ${mysteryState.starsEarned}`;
+    nextBtn.textContent = mysteryState.idx + 1 >= mysteryState.words.length
+      ? "See My Results 🏆"
+      : "Next Mystery Word →";
+  }
+
+  function advanceMysteryWord() {
+    if (!mysteryState) return;
+    if (mysteryState.idx + 1 >= mysteryState.words.length) {
+      const s = mysteryState;
+      mysteryState = null;
+      state.roundsPlayed++;
+      saveState();
+      renderHeader();
+      showArcadeResults({
+        heading: s.solved === s.words.length ? "🔤 Master Word Detective!" : "🔤 Mystery Round Complete!",
+        subtitle: `You solved ${s.solved} out of ${s.words.length} mystery words!`,
+        scoreText: `${s.solved} / ${s.words.length}`,
+        starsText: `+${s.starsEarned} ⭐`,
+        streakText: `🔎 ${s.solved}`,
+        missed: s.missed
+      });
+    } else {
+      mysteryState.idx++;
+      renderMysteryWord();
+    }
+  }
+
+  function showArcadeResults({ heading, subtitle, scoreText, starsText, streakText, missed }) {
+    document.getElementById("results-heading").textContent = heading;
+    document.getElementById("results-subtitle").textContent = subtitle;
+    document.getElementById("res-score").textContent = scoreText;
+    document.getElementById("res-stars").textContent = starsText;
+    document.getElementById("res-streak").textContent = streakText;
+    document.getElementById("res-new-badges").classList.add("hidden");
+
+    const reviewWrap = document.getElementById("res-review-section");
+    const reviewList = document.getElementById("res-review-list");
+    const seen = new Set();
+    const uniqueMissed = (missed || []).filter((w) => {
+      if (seen.has(w.word)) return false;
+      seen.add(w.word);
+      return true;
+    });
+    if (uniqueMissed.length > 0) {
+      reviewWrap.classList.remove("hidden");
+      reviewList.innerHTML = uniqueMissed
+        .map((w) => `<div class="review-item"><strong>${escapeHtml(w.word)}</strong> (${escapeHtml(w.pos)}) — ${escapeHtml(w.def)}</div>`)
+        .join("");
+    } else {
+      reviewWrap.classList.add("hidden");
+    }
+
+    showScreen("screen-results");
+    sfxFanfare();
+    launchConfetti(70);
   }
 
   // -------------------- Study Word Cards --------------------
@@ -3508,18 +4075,45 @@
 
     // Results controls
     document.getElementById("btn-play-again").addEventListener("click", () => {
-      if (currentRound) startRound(currentRound.mode);
+      startRound(lastPlayedMode || "story");
     });
     document.getElementById("btn-results-home").addEventListener("click", () => {
       showScreen("screen-home");
     });
 
-    // Keyboard support during gameplay (Enter for Next)
+    // New Arcade Mini-Game Controls
+    document.getElementById("btn-exit-lightning").addEventListener("click", () => showScreen("screen-home"));
+    document.getElementById("btn-lightning-read").addEventListener("click", () => {
+      if (lightningState && lightningState.currentQ) speakText(lightningState.currentQ.speakStr);
+    });
+
+    document.getElementById("btn-exit-match").addEventListener("click", () => showScreen("screen-home"));
+
+    document.getElementById("btn-exit-mystery").addEventListener("click", () => showScreen("screen-home"));
+    document.getElementById("btn-mystery-read").addEventListener("click", () => {
+      if (mysteryState && mysteryState.currentSentence) speakText(mysteryState.currentSentence);
+    });
+    document.getElementById("btn-mystery-hint").addEventListener("click", () => {
+      document.getElementById("mystery-hint-text").classList.remove("hidden");
+    });
+    document.getElementById("btn-mystery-next").addEventListener("click", advanceMysteryWord);
+
+    // Keyboard support during gameplay (Enter for Next, A-Z for Mystery Word)
     document.addEventListener("keydown", (e) => {
       const gameActive = document.getElementById("screen-game").classList.contains("active");
-      if (!gameActive || !currentRound) return;
-      if (e.key === "Enter" && currentRound.answered) {
-        advanceQuestion();
+      if (gameActive && currentRound) {
+        if (e.key === "Enter" && currentRound.answered) {
+          advanceQuestion();
+        }
+        return;
+      }
+      const mysteryActive = document.getElementById("screen-mystery").classList.contains("active");
+      if (mysteryActive && mysteryState) {
+        if (e.key === "Enter" && mysteryState.roundDone) {
+          advanceMysteryWord();
+        } else if (/^[a-zA-Z]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          guessMysteryLetter(e.key.toLowerCase());
+        }
       }
     });
   }
