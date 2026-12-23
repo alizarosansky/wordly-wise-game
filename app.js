@@ -2113,12 +2113,11 @@
       `;
 
       card.querySelector(".btn-sl-copy").addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(url);
-          showToast(`Copied link for "${link.title}"! 📋`);
-        } catch {
-          showToast("Click Edit to view and copy the link.");
-        }
+        const linkLabel = link.lessonId === "custom"
+          ? `Custom Vocabulary List — Wordly Wise Grade ${link.grade}`
+          : `Lesson ${link.lessonId} — Wordly Wise Grade ${link.grade}`;
+        const html = `<a href="${escapeHtml(url)}">${escapeHtml(linkLabel)}</a>`;
+        await copyRichHtmlToClipboard(html, url, `Copied clickable "${linkLabel}" link! 📋`);
       });
 
       card.querySelector(".btn-sl-email").addEventListener("click", () => {
@@ -3955,15 +3954,9 @@
     // Teacher Share Link, Email to Parents, Preview as Student, Print Worksheet
     document.getElementById("btn-copy-share-link").addEventListener("click", async () => {
       const { url } = buildTeacherShareUrl();
-      try {
-        await navigator.clipboard.writeText(url);
-        showToast("Student link copied to clipboard! 📋");
-      } catch {
-        const input = document.getElementById("teacher-share-url");
-        input.select();
-        document.execCommand("copy");
-        showToast("Student link copied! 📋");
-      }
+      const linkLabel = getFriendlyLinkLabel();
+      const html = `<a href="${escapeHtml(url)}">${escapeHtml(linkLabel)}</a>`;
+      await copyRichHtmlToClipboard(html, url, `Copied clickable "${linkLabel}" link! 📋`);
     });
 
     document.getElementById("btn-email-parents").addEventListener("click", () => {
