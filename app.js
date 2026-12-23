@@ -335,6 +335,9 @@
   }
 
   // -------------------- Confetti & Celebration Effects --------------------
+  let confettiPieces = [];
+  let confettiRunning = false;
+
   function launchConfetti(count = 65, effectOverride = null) {
     const canvas = document.getElementById("confetti-canvas");
     if (!canvas) return;
@@ -346,7 +349,8 @@
     const colors = ["#f59e0b", "#22c55e", "#3b82f6", "#ec4899", "#8b5cf6", "#ef4444", "#14b8a6"];
     const fireworkEmojis = [getCompanionEmoji(), "⭐", "🎉", "✨", "🌟", "🚀"];
 
-    const pieces = Array.from({ length: count }, () => ({
+    const newPieces = Array.from({ length: count }, () => ({
+      mode,
       x: mode === "fireworks" ? canvas.width * (0.2 + Math.random() * 0.6) : Math.random() * canvas.width,
       y: mode === "fireworks" ? canvas.height * 0.65 : -10 - Math.random() * 140,
       w: 8 + Math.random() * 7,
@@ -354,29 +358,39 @@
       color: colors[Math.floor(Math.random() * colors.length)],
       emoji: fireworkEmojis[Math.floor(Math.random() * fireworkEmojis.length)],
       vx: mode === "fireworks" ? (Math.random() - 0.5) * 11 : (Math.random() - 0.5) * 4,
-      vy: mode === "fireworks" ? -(6 + Math.random() * 8) : 2.5 + Math.random() * 4.5,
+      vy: mode === "fireworks" ? -(6 + Math.random() * 8) : 2.8 + Math.random() * 4.5,
       rot: Math.random() * Math.PI * 2,
-      vr: (Math.random() - 0.5) * 0.2
+      vr: (Math.random() - 0.5) * 0.2,
+      life: 0,
+      maxLife: 140
     }));
 
-    let frames = 0;
+    // Cap total particles for smooth 60fps even on rapid clicking
+    confettiPieces = confettiPieces.concat(newPieces).slice(-350);
+
+    if (confettiRunning) return;
+    confettiRunning = true;
+
     function tick() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      pieces.forEach((p) => {
+      confettiPieces = confettiPieces.filter((p) => {
         p.x += p.vx;
         p.y += p.vy;
-        if (mode === "fireworks") p.vy += 0.22;
+        if (p.mode === "fireworks") p.vy += 0.22;
         p.rot += p.vr;
+        p.life++;
+        if (p.life > p.maxLife || p.y > canvas.height + 40) return false;
+
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
-        if (mode === "stars") {
+        if (p.mode === "stars") {
           ctx.font = `${Math.round(p.w * 2)}px serif`;
           ctx.fillText("⭐", -p.w, p.w);
-        } else if (mode === "fireworks") {
+        } else if (p.mode === "fireworks") {
           ctx.font = `${Math.round(p.w * 2.2)}px serif`;
           ctx.fillText(p.emoji, -p.w, p.w);
-        } else if (mode === "rainbow") {
+        } else if (p.mode === "rainbow") {
           ctx.fillStyle = p.color;
           ctx.beginPath();
           ctx.arc(0, 0, p.w * 0.75, 0, Math.PI * 2);
@@ -386,11 +400,13 @@
           ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
         }
         ctx.restore();
+        return true;
       });
-      frames++;
-      if (frames < 115) {
+
+      if (confettiPieces.length > 0) {
         requestAnimationFrame(tick);
       } else {
+        confettiRunning = false;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     }
