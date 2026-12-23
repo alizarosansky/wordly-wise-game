@@ -350,6 +350,16 @@ body {
 .brand-avatar {
   font-size: 2rem;
   line-height: 1;
+  display: inline-block;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.brand-avatar:hover {
+  transform: scale(1.18) rotate(-8deg);
+}
+
+.brand-avatar.pop {
+  animation: avatarCheer 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .brand-text strong {

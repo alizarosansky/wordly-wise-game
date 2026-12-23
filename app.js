@@ -3438,6 +3438,17 @@
     document.getElementById("hero-avatar").addEventListener("click", triggerHighFive);
     document.getElementById("hero-speech").addEventListener("click", triggerHighFive);
 
+    // Clicking the top-left companion animal rains confetti down!
+    document.getElementById("header-avatar").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const el = e.currentTarget;
+      el.classList.remove("pop");
+      void el.offsetWidth;
+      el.classList.add("pop");
+      sfxCorrect(3);
+      launchConfetti(55);
+    });
+
     // Top bar & Grade Dropdown
     document.getElementById("brand-btn").addEventListener("click", (e) => {
       e.stopPropagation();
