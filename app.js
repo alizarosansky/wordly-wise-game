@@ -1335,6 +1335,9 @@
     lightningState = {
       pool,
       allWords: getAllBookWords(),
+      queue: shuffle(pool),
+      lastWord: null,
+      usedClues: new Set(),
       timeLeft: 60,
       score: 0,
       combo: 0,
@@ -1376,26 +1379,74 @@
     document.getElementById("lightning-score").textContent = `🏆 ${lightningState.score}`;
   }
 
+  function getLightningClueVariants(w) {
+    const variants = [];
+    if (w.def) {
+      variants.push({
+        key: "def1",
+        answerWord: w.word,
+        html: `<strong>Meaning (${escapeHtml(w.pos)}):</strong> ${escapeHtml(w.def)}`,
+        speak: w.def
+      });
+    }
+    getStoryVariants(w).forEach((sv) => {
+      variants.push({
+        key: `ctx_${sv.kind}`,
+        answerWord: sv.answerWord || w.word,
+        html: formatBlankSentence(sv.sentence),
+        speak: sv.sentence
+      });
+    });
+    if (w.def2) {
+      variants.push({
+        key: "def2",
+        answerWord: w.word,
+        html: `<strong>Meaning (${escapeHtml(w.pos)}):</strong> ${escapeHtml(w.def2)}`,
+        speak: w.def2
+      });
+    }
+    if (w.formWord && w.formDef) {
+      variants.push({
+        key: "formDef",
+        answerWord: w.formWord,
+        html: `<strong>Meaning (${escapeHtml(w.formPos || "form")}):</strong> ${escapeHtml(w.formDef)}`,
+        speak: w.formDef
+      });
+    }
+    return variants;
+  }
+
   function nextLightningQuestion() {
     if (!lightningState) return;
     lightningState.locked = false;
-    const w = lightningState.pool[Math.floor(Math.random() * lightningState.pool.length)];
-    const useContext = Math.random() < 0.55;
-    let promptHtml, speakStr;
-    if (useContext) {
-      const variants = getStoryVariants(w);
-      const picked = variants[Math.floor(Math.random() * variants.length)];
-      promptHtml = formatBlankSentence(picked.sentence);
-      speakStr = picked.sentence;
-    } else {
-      promptHtml = `<strong>Meaning (${escapeHtml(w.pos)}):</strong> ${escapeHtml(w.def)}`;
-      speakStr = w.def;
+
+    // Refill shuffled deck when empty, ensuring no immediate back-to-back repeat
+    if (!lightningState.queue || lightningState.queue.length === 0) {
+      const nextDeck = shuffle(lightningState.pool);
+      if (nextDeck.length > 1 && nextDeck[0].word === lightningState.lastWord) {
+        nextDeck.push(nextDeck.shift());
+      }
+      lightningState.queue = nextDeck;
     }
 
-    const choices = pickDistractors(w, lightningState.pool, lightningState.allWords, 3);
-    lightningState.currentQ = { wordObj: w, choices, speakStr };
+    const w = lightningState.queue.shift();
+    lightningState.lastWord = w.word;
 
-    document.getElementById("lightning-prompt").innerHTML = promptHtml;
+    const allVariants = getLightningClueVariants(w);
+    const unseen = allVariants.filter((v) => !lightningState.usedClues.has(`${w.word}:${v.key}`));
+    const pickFrom = unseen.length > 0 ? unseen : allVariants;
+    if (unseen.length === 0) {
+      allVariants.forEach((v) => lightningState.usedClues.delete(`${w.word}:${v.key}`));
+    }
+    const chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+    lightningState.usedClues.add(`${w.word}:${chosen.key}`);
+
+    const targetWord = chosen.answerWord || w.word;
+    const targetObj = targetWord === w.word ? w : { ...w, word: targetWord };
+    const choices = pickDistractors(targetObj, lightningState.pool, lightningState.allWords, 3);
+    lightningState.currentQ = { wordObj: targetObj, choices, speakStr: chosen.speak };
+
+    document.getElementById("lightning-prompt").innerHTML = chosen.html;
     const grid = document.getElementById("lightning-choices");
     grid.innerHTML = "";
     choices.forEach((choice, idx) => {
