@@ -1582,7 +1582,20 @@
     wordsCol.innerHTML = "";
     cluesCol.innerHTML = "";
 
-    shuffle(boardWords).forEach((w) => {
+    const leftOrder = shuffle(boardWords);
+    let rightOrder = shuffle(boardWords);
+    if (leftOrder.length > 1) {
+      let tries = 0;
+      while (rightOrder.some((w, i) => w.word === leftOrder[i].word) && tries < 25) {
+        rightOrder = shuffle(boardWords);
+        tries++;
+      }
+      if (rightOrder.some((w, i) => w.word === leftOrder[i].word)) {
+        rightOrder = leftOrder.slice(1).concat(leftOrder[0]);
+      }
+    }
+
+    leftOrder.forEach((w) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "match-tile word-tile";
@@ -1592,7 +1605,7 @@
       wordsCol.appendChild(btn);
     });
 
-    shuffle(boardWords).forEach((w) => {
+    rightOrder.forEach((w) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "match-tile clue-tile";
